@@ -1,0 +1,82 @@
+[
+ {
+  "id": "steg",
+  "slug": "steg",
+  "name": "STEG",
+  "origin": "Italia",
+  "story": "Thương hiệu âm thanh xe hơi Ý, nổi tiếng với amply và loa thi đấu.",
+  "logo": "/images/brands/steg.webp",
+  "featured": true,
+  "sort": 0
+ },
+ {
+  "id": "dls",
+  "slug": "dls",
+  "name": "DLS",
+  "origin": "Thụy Điển",
+  "story": "Âm thanh Bắc Âu: chi tiết, tự nhiên, bền bỉ.",
+  "logo": "/images/brands/dls.webp",
+  "featured": true,
+  "sort": 1
+ },
+ {
+  "id": "audiocircle",
+  "slug": "audiocircle",
+  "name": "Audiocircle",
+  "origin": "Đức",
+  "story": "Sub hơi và amply/DSP thiết kế theo chuẩn kỹ thuật Đức.",
+  "logo": "/images/brands/audiocircle.webp",
+  "featured": true,
+  "sort": 2
+ },
+ {
+  "id": "abyss",
+  "slug": "abyss",
+  "name": "ABYSS",
+  "origin": "",
+  "story": "",
+  "logo": "",
+  "featured": false,
+  "sort": 3
+ },
+ {
+  "id": "resolut",
+  "slug": "resolut",
+  "name": "Resolut",
+  "origin": "",
+  "story": "",
+  "logo": "/images/brands/resolut.webp",
+  "featured": true,
+  "sort": 4
+ },
+ {
+  "id": "ks-audio",
+  "slug": "ks-audio",
+  "name": "KS Audio",
+  "origin": "",
+  "story": "",
+  "logo": "/images/brands/ks-audio.webp",
+  "featured": true,
+  "sort": 5
+ },
+ {
+  "id": "vinsub",
+  "slug": "vinsub",
+  "name": "Vinsub",
+  "origin": "Việt Nam",
+  "story": "Sub điện gầm ghế cho người cần bass gọn, lắp nhanh.",
+  "logo": "",
+  "featured": true,
+  "sort": 6
+ },
+ {
+  "id": "bos",
+  "slug": "bos",
+  "name": "BOS",
+  "origin": "",
+  "story": "BOS — Best of Sound. Sub điện gầm ghế mỏng gọn, tích hợp DSP.",
+  "logo": "/images/brands/bos.webp",
+  "featured": true,
+  "sort": 7
+ }
+]

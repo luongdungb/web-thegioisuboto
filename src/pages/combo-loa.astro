@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getSite, getPackages, getProducts, getBrands, priceVisible, vnd } from '../lib/catalog';
+const [site, packages, products, brands] = await Promise.all([getSite(), getPackages(), getProducts(), getBrands()]);
+const bySlug = new Map(products.map((p) => [p.slug, p]));
+const brandName = new Map(brands.map((b) => [b.slug, b.name]));
+const pk = packages.map((pkg) => {
+  const items = pkg.items.map((it) => ({ ...it, p: bySlug.get(it.slug) })).filter((x) => x.p);
+  const priced = items.every((x) => priceVisible(x.p!, site, Astro.locals.partner));
+  const total = priced ? items.reduce((s, x) => s + (x.p!.price ?? 0) * x.qty, 0) : 0;
+  return { ...pkg, items, total };
+});
+---
+<Base title="Combo loa" description="Combo loa và gói âm thanh xe hơi dựng sẵn từ thiết bị chính hãng: từ nâng cấp loa zin tới cấu hình thi đấu.">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Combo loa</span></nav>
+      <h1>Combo loa <span class="serif gold-text">lắp sẵn</span></h1>
+      <p class="lead">Combo thiết bị được phối sẵn theo từng mức nâng cấp. Đưa gói vào trình ghép hệ thống để đổi thiết bị theo ý bạn.</p>
+      <a class="link-arrow" href="/tim-he-thong" style="margin-top:18px">Chưa chắc combo nào hợp? Trả lời 4 câu hỏi<Icon name="arrowRight" /></a>
+    </div>
+  </section>
+
+  <section class="wrap pkgs">
+    {pk.map((g, i) => (
+      <article class="card pkg reveal" id={g.slug} style={`--d:${i * 0.06}s`}>
+        <header>
+          <div class="lv">{Array.from({ length: 4 }, (_, k) => <span class:list={{ on: k < g.level }} />)}</div>
+          <p class="eyebrow">{g.tier}</p>
+          <h2>{g.name}</h2>
+          <p class="muted">{g.for}</p>
+        </header>
+        <ul class="items">
+          {g.items.map((x) => (
+            <li>
+              <img src={x.p!.image} alt="" width="56" height="56" loading="lazy" />
+              <div><span class="role">{x.role}</span><a href={`/san-pham/${x.p!.slug}`}>{x.p!.name}</a><span class="muted">{brandName.get(x.p!.brand)}{x.qty > 1 ? ` · ${x.qty} bộ` : ''}</span></div>
+            </li>
+          ))}
+        </ul>
+        <footer>
+          <span class="total">{g.total ? <>Từ <strong class="gold-text">{vnd(g.total)}</strong></> : <span class="muted">Báo giá theo xe</span>}</span>
+          <button type="button" class="btn btn-gold btn-sm" data-pkg={JSON.stringify(g.items.map((x) => ({ slug: x.slug, qty: x.qty })))}><Icon name="sliders" size={16} />Đưa vào ghép hệ thống</button>
+        </footer>
+      </article>
+    ))}
+  </section>
+</Base>
+
+<style>
+  .pkgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 18px; padding-block: 40px; }
+  .pkg { display: flex; flex-direction: column; padding: 26px; }
+  .lv { display: flex; gap: 4px; margin-bottom: 14px; }
+  .lv span { width: 26px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); }
+  .lv span.on { background: var(--gold-grad); }
+  .pkg h2 { font-size: 26px; margin: 10px 0 8px; }
+  .pkg header .muted { font-size: 14.5px; }
+  .items { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 2px; }
+  .items li { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .items img { width: 56px; height: 56px; object-fit: contain; padding: 4px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, #fbf7ef, #ddd3c0); }
+  .items div { display: grid; }
+  .role { font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .items a { font-weight: 600; font-size: 14.5px; }
+  .items a:hover { color: var(--gold-3); }
+  .items .muted { font-size: 12.5px; }
+  footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line-strong); }
+  .total strong { font-size: 22px; font-weight: 800; }
+</style>
+
+<script>
+  import { getConfig, setConfig } from '../scripts/config-store';
+  document.querySelectorAll<HTMLButtonElement>('[data-pkg]').forEach((b) => b.addEventListener('click', () => {
+    const items = JSON.parse(b.dataset.pkg!) as { slug: string; qty: number }[];
+    const cfg = getConfig();
+    for (const it of items) { const f = cfg.find((c) => c.slug === it.slug); if (f) f.qty += it.qty; else cfg.push({ ...it }); }
+    setConfig(cfg);
+    location.href = '/ghep-he-thong';
+  }));
+</script>

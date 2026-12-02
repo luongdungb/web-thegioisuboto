@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PostGrid from '../components/PostGrid.astro';
+import { getPosts } from '../lib/catalog';
+const loai = Astro.url.searchParams.get('loai');
+const all = (await getPosts()).filter((p) => p.type !== 'academy');
+const posts = loai === 'khuyen-mai' ? all.filter((p) => p.type === 'promo') : loai === 'tin' ? all.filter((p) => p.type === 'news') : all;
+const tabs = [['', 'Tất cả'], ['tin', 'Tin tức'], ['khuyen-mai', 'Khuyến mãi']] as const;
+---
+<Base title="Tin tức & khuyến mãi" description="Sản phẩm mới, chương trình khuyến mãi và tin tức âm thanh xe hơi.">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Tin tức</span></nav>
+      <h1>Tin tức <span class="serif gold-text">& khuyến mãi</span></h1>
+      <p class="lead">Sản phẩm mới về, chương trình ưu đãi và các hoạt động của hệ thống đại lý.</p>
+      <nav class="tabs" aria-label="Loại tin">
+        {tabs.map(([v, l]) => <a href={v ? `/tin-tuc?loai=${v}` : '/tin-tuc'} class:list={['tab', { on: (loai ?? '') === v }]} aria-current={(loai ?? '') === v ? 'page' : undefined}>{l}</a>)}
+      </nav>
+    </div>
+  </section>
+  <section class="wrap" style="padding-block:40px"><PostGrid posts={posts} /></section>
+</Base>
+<style>
+  .tabs { display: flex; gap: 8px; margin-top: 24px; position: relative; flex-wrap: wrap; }
+  .tab { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text-2); font-size: 14px; }
+  .tab:hover { color: var(--text); border-color: var(--gold); }
+  .tab.on { background: var(--gold-grad); color: var(--gold-ink); border-color: transparent; font-weight: 600; }
+</style>

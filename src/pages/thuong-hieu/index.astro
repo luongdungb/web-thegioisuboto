@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getBrands, getProducts } from '../../lib/catalog';
+const [brands, products] = await Promise.all([getBrands(), getProducts()]);
+const count = (s: string) => products.filter((p) => p.brand === s).length;
+const list = brands.filter((b) => count(b.slug) > 0).sort((a, b) => Number(b.featured) - Number(a.featured) || count(b.slug) - count(a.slug));
+---
+<Base title="Thương hiệu" description="Các thương hiệu âm thanh xe hơi được phân phối chính hãng: STEG, DLS, Audiocircle, BOS, Vinsub và nhiều hơn nữa.">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Thương hiệu</span></nav>
+      <h1>Thương hiệu <span class="serif gold-text">phân phối</span></h1>
+      <p class="lead">Mỗi thương hiệu một chất âm riêng. Chọn thương hiệu để xem triết lý và toàn bộ sản phẩm.</p>
+    </div>
+  </section>
+  <section class="wrap brands">
+    {list.map((b, i) => (
+      <a href={`/thuong-hieu/${b.slug}`} class="card brand reveal" style={`--d:${(i % 4) * 0.05}s`}>
+        <span class="logo">{b.logo ? <img src={b.logo} alt={b.name} loading="lazy" /> : <span class="name">{b.name}</span>}</span>
+        <span class="meta"><strong>{b.name}</strong>{b.origin && <span class="muted">{b.origin}</span>}</span>
+        {b.story && <span class="story muted">{b.story}</span>}
+        <span class="chip">{count(b.slug)} sản phẩm</span>
+      </a>
+    ))}
+  </section>
+</Base>
+<style>
+  .brands { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; padding-block: 40px; }
+  .brand { display: flex; flex-direction: column; gap: 12px; padding: 24px; }
+  .logo { display: grid; place-items: center; height: 110px; border-radius: var(--r); background: radial-gradient(80% 80% at 50% 50%, rgba(217, 178, 106, 0.08), transparent 70%); border: 1px solid var(--line); }
+  .logo img { max-height: 54px; max-width: 70%; width: auto; object-fit: contain; }
+  .name { font-size: 26px; font-weight: 800; letter-spacing: 0.04em; }
+  .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+  .story { font-size: 14px; }
+  .chip { align-self: flex-start; margin-top: auto; }
+</style>

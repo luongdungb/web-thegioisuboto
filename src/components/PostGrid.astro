@@ -1,0 +1,46 @@
+---
+import { fmtDate, POST_TYPES, type Post } from '../lib/catalog';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const [first, ...rest] = posts;
+---
+{posts.length === 0 ? (
+  <div class="empty"><strong>Chưa có bài viết</strong>Bài mới sẽ sớm được cập nhật.</div>
+) : (
+  <div class="posts">
+    <a href={`/bai-viet/${first.slug}`} class="card lead-post">
+      <img src={first.cover} alt="" loading="eager" />
+      <span class="body">
+        <span class="meta"><span class="chip">{POST_TYPES[first.type]}</span>{first.sample && <span class="chip chip-sample">Mẫu</span>}<span class="muted">{fmtDate(first.date)}</span></span>
+        <strong>{first.title}</strong>
+        <span class="muted ex">{first.excerpt}</span>
+      </span>
+    </a>
+    {rest.map((p, i) => (
+      <a href={`/bai-viet/${p.slug}`} class="card post reveal" style={`--d:${(i % 3) * 0.06}s`}>
+        <img src={p.cover} alt="" loading="lazy" />
+        <span class="body">
+          <span class="meta"><span class="chip">{POST_TYPES[p.type]}</span>{p.sample && <span class="chip chip-sample">Mẫu</span>}<span class="muted">{fmtDate(p.date)}</span></span>
+          <strong>{p.title}</strong>
+          <span class="muted ex">{p.excerpt}</span>
+        </span>
+      </a>
+    ))}
+  </div>
+)}
+<style>
+  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .lead-post { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1fr; overflow: hidden; }
+  .lead-post img { width: 100%; height: 100%; min-height: 320px; object-fit: cover; }
+  .lead-post .body { padding: clamp(24px, 3vw, 40px); align-content: center; }
+  .lead-post strong { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; }
+  .post { overflow: hidden; display: flex; flex-direction: column; }
+  .post img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .body { display: grid; gap: 10px; padding: 20px; }
+  .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .post strong { font-size: 18px; line-height: 1.35; }
+  .ex { font-size: 14.5px; }
+  a:hover strong { color: var(--gold-3); }
+  @media (max-width: 960px) { .posts { grid-template-columns: 1fr 1fr; } .lead-post { grid-template-columns: 1fr; } .lead-post img { min-height: 0; aspect-ratio: 16 / 9; } }
+  @media (max-width: 600px) { .posts { grid-template-columns: 1fr; } }
+</style>

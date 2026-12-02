@@ -1,0 +1,52 @@
+---
+// Một hộp xem video dùng chung. Mọi phần tử có data-video="/duong-dan.mp4" (và tuỳ chọn data-title) mở hộp này.
+---
+<dialog class="vmodal" data-vmodal aria-label="Xem video">
+  <div class="inner">
+    <button class="close" type="button" aria-label="Đóng video" data-vclose><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <video controls playsinline preload="none" data-vplayer></video>
+    <p class="cap" data-vcap></p>
+  </div>
+</dialog>
+
+<style>
+  /* chừa 56px phía trên cho nút đóng (dialog mặc định cắt phần tràn ra ngoài) */
+  .vmodal { width: min(1200px, 94vw); padding: 56px 0 0; overflow: visible; border: 0; background: transparent; color: var(--text); }
+  .vmodal::backdrop { background: rgba(5, 4, 3, 0.88); backdrop-filter: blur(6px); }
+  .inner { position: relative; }
+  video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--r); box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.8); }
+  .close { position: absolute; top: -52px; right: 0; width: 44px; height: 44px; border-radius: 99px; border: 1px solid var(--line-strong); background: rgba(11, 9, 7, 0.6); color: var(--text); display: grid; place-items: center; }
+  .close:hover { background: var(--gold); color: var(--gold-ink); }
+  .cap { margin-top: 12px; color: var(--text-2); font-size: 14px; text-align: center; }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-vmodal]')!;
+  const player = dlg.querySelector<HTMLVideoElement>('[data-vplayer]')!;
+  const cap = dlg.querySelector<HTMLElement>('[data-vcap]')!;
+  document.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-video]');
+    if (!t) return;
+    e.preventDefault();
+    player.src = t.dataset.video!;
+    if (t.dataset.poster) player.poster = t.dataset.poster;
+    cap.textContent = t.dataset.title ?? '';
+    dlg.showModal();
+    active = true;
+    player.play().catch(() => {});
+  });
+  // Dọn video ngay khi đóng (không chỉ dựa vào sự kiện "close", có trình duyệt không phát ra)
+  // và báo cho các phần khác (hero) qua sự kiện "vmodal:close".
+  let active = false;
+  const finish = () => {
+    if (!active) return;
+    active = false;
+    player.pause(); player.removeAttribute('src'); player.load();
+    dispatchEvent(new CustomEvent('vmodal:close'));
+  };
+  const close = () => { if (dlg.open) dlg.close(); finish(); };
+  dlg.querySelector('[data-vclose]')!.addEventListener('click', close);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+  dlg.addEventListener('cancel', finish); // phím Esc
+  dlg.addEventListener('close', finish);
+</script>

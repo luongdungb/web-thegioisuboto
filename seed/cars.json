@@ -1,0 +1,429 @@
+[
+ {
+  "id": "toyota-vios",
+  "slug": "toyota-vios",
+  "brand": "Toyota",
+  "model": "Vios",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 0
+ },
+ {
+  "id": "toyota-corolla-altis",
+  "slug": "toyota-corolla-altis",
+  "brand": "Toyota",
+  "model": "Corolla Altis",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 1
+ },
+ {
+  "id": "toyota-camry",
+  "slug": "toyota-camry",
+  "brand": "Toyota",
+  "model": "Camry",
+  "body": "sedan",
+  "tier": "cao-cap",
+  "sort": 2
+ },
+ {
+  "id": "toyota-corolla-cross",
+  "slug": "toyota-corolla-cross",
+  "brand": "Toyota",
+  "model": "Corolla Cross",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 3
+ },
+ {
+  "id": "toyota-fortuner",
+  "slug": "toyota-fortuner",
+  "brand": "Toyota",
+  "model": "Fortuner",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 4
+ },
+ {
+  "id": "toyota-innova-cross",
+  "slug": "toyota-innova-cross",
+  "brand": "Toyota",
+  "model": "Innova Cross",
+  "body": "mpv",
+  "tier": "pho-thong",
+  "sort": 5
+ },
+ {
+  "id": "honda-city",
+  "slug": "honda-city",
+  "brand": "Honda",
+  "model": "City",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 6
+ },
+ {
+  "id": "honda-civic",
+  "slug": "honda-civic",
+  "brand": "Honda",
+  "model": "Civic",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 7
+ },
+ {
+  "id": "honda-accord",
+  "slug": "honda-accord",
+  "brand": "Honda",
+  "model": "Accord",
+  "body": "sedan",
+  "tier": "cao-cap",
+  "sort": 8
+ },
+ {
+  "id": "honda-hr-v",
+  "slug": "honda-hr-v",
+  "brand": "Honda",
+  "model": "HR-V",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 9
+ },
+ {
+  "id": "honda-cr-v",
+  "slug": "honda-cr-v",
+  "brand": "Honda",
+  "model": "CR-V",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 10
+ },
+ {
+  "id": "mazda-2",
+  "slug": "mazda-2",
+  "brand": "Mazda",
+  "model": "Mazda2",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 11
+ },
+ {
+  "id": "mazda-3",
+  "slug": "mazda-3",
+  "brand": "Mazda",
+  "model": "Mazda3",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 12
+ },
+ {
+  "id": "mazda-6",
+  "slug": "mazda-6",
+  "brand": "Mazda",
+  "model": "Mazda6",
+  "body": "sedan",
+  "tier": "cao-cap",
+  "sort": 13
+ },
+ {
+  "id": "mazda-cx-5",
+  "slug": "mazda-cx-5",
+  "brand": "Mazda",
+  "model": "CX-5",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 14
+ },
+ {
+  "id": "mazda-cx-8",
+  "slug": "mazda-cx-8",
+  "brand": "Mazda",
+  "model": "CX-8",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 15
+ },
+ {
+  "id": "hyundai-accent",
+  "slug": "hyundai-accent",
+  "brand": "Hyundai",
+  "model": "Accent",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 16
+ },
+ {
+  "id": "hyundai-elantra",
+  "slug": "hyundai-elantra",
+  "brand": "Hyundai",
+  "model": "Elantra",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 17
+ },
+ {
+  "id": "hyundai-creta",
+  "slug": "hyundai-creta",
+  "brand": "Hyundai",
+  "model": "Creta",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 18
+ },
+ {
+  "id": "hyundai-tucson",
+  "slug": "hyundai-tucson",
+  "brand": "Hyundai",
+  "model": "Tucson",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 19
+ },
+ {
+  "id": "hyundai-santa-fe",
+  "slug": "hyundai-santa-fe",
+  "brand": "Hyundai",
+  "model": "Santa Fe",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 20
+ },
+ {
+  "id": "hyundai-custin",
+  "slug": "hyundai-custin",
+  "brand": "Hyundai",
+  "model": "Custin",
+  "body": "mpv",
+  "tier": "pho-thong",
+  "sort": 21
+ },
+ {
+  "id": "kia-k3",
+  "slug": "kia-k3",
+  "brand": "Kia",
+  "model": "K3",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 22
+ },
+ {
+  "id": "kia-k5",
+  "slug": "kia-k5",
+  "brand": "Kia",
+  "model": "K5",
+  "body": "sedan",
+  "tier": "pho-thong",
+  "sort": 23
+ },
+ {
+  "id": "kia-seltos",
+  "slug": "kia-seltos",
+  "brand": "Kia",
+  "model": "Seltos",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 24
+ },
+ {
+  "id": "kia-sorento",
+  "slug": "kia-sorento",
+  "brand": "Kia",
+  "model": "Sorento",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 25
+ },
+ {
+  "id": "kia-carnival",
+  "slug": "kia-carnival",
+  "brand": "Kia",
+  "model": "Carnival",
+  "body": "mpv",
+  "tier": "cao-cap",
+  "sort": 26
+ },
+ {
+  "id": "mitsubishi-xpander",
+  "slug": "mitsubishi-xpander",
+  "brand": "Mitsubishi",
+  "model": "Xpander",
+  "body": "mpv",
+  "tier": "pho-thong",
+  "sort": 27
+ },
+ {
+  "id": "mitsubishi-xforce",
+  "slug": "mitsubishi-xforce",
+  "brand": "Mitsubishi",
+  "model": "Xforce",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 28
+ },
+ {
+  "id": "mitsubishi-triton",
+  "slug": "mitsubishi-triton",
+  "brand": "Mitsubishi",
+  "model": "Triton",
+  "body": "pickup",
+  "tier": "pho-thong",
+  "sort": 29
+ },
+ {
+  "id": "ford-ranger",
+  "slug": "ford-ranger",
+  "brand": "Ford",
+  "model": "Ranger",
+  "body": "pickup",
+  "tier": "pho-thong",
+  "sort": 30
+ },
+ {
+  "id": "ford-everest",
+  "slug": "ford-everest",
+  "brand": "Ford",
+  "model": "Everest",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 31
+ },
+ {
+  "id": "ford-territory",
+  "slug": "ford-territory",
+  "brand": "Ford",
+  "model": "Territory",
+  "body": "suv",
+  "tier": "pho-thong",
+  "sort": 32
+ },
+ {
+  "id": "vinfast-vf-5",
+  "slug": "vinfast-vf-5",
+  "brand": "VinFast",
+  "model": "VF 5",
+  "body": "suv",
+  "tier": "pho-thong",
+  "ev": true,
+  "sort": 33
+ },
+ {
+  "id": "vinfast-vf-6",
+  "slug": "vinfast-vf-6",
+  "brand": "VinFast",
+  "model": "VF 6",
+  "body": "suv",
+  "tier": "pho-thong",
+  "ev": true,
+  "sort": 34
+ },
+ {
+  "id": "vinfast-vf-7",
+  "slug": "vinfast-vf-7",
+  "brand": "VinFast",
+  "model": "VF 7",
+  "body": "suv",
+  "tier": "pho-thong",
+  "ev": true,
+  "sort": 35
+ },
+ {
+  "id": "vinfast-vf-8",
+  "slug": "vinfast-vf-8",
+  "brand": "VinFast",
+  "model": "VF 8",
+  "body": "suv",
+  "tier": "cao-cap",
+  "ev": true,
+  "sort": 36
+ },
+ {
+  "id": "vinfast-vf-9",
+  "slug": "vinfast-vf-9",
+  "brand": "VinFast",
+  "model": "VF 9",
+  "body": "suv",
+  "tier": "cao-cap",
+  "ev": true,
+  "sort": 37
+ },
+ {
+  "id": "mercedes-c-class",
+  "slug": "mercedes-c-class",
+  "brand": "Mercedes-Benz",
+  "model": "C-Class",
+  "body": "sedan",
+  "tier": "cao-cap",
+  "lux": true,
+  "sort": 38
+ },
+ {
+  "id": "mercedes-e-class",
+  "slug": "mercedes-e-class",
+  "brand": "Mercedes-Benz",
+  "model": "E-Class",
+  "body": "sedan",
+  "tier": "cao-cap",
+  "lux": true,
+  "sort": 39
+ },
+ {
+  "id": "mercedes-glc",
+  "slug": "mercedes-glc",
+  "brand": "Mercedes-Benz",
+  "model": "GLC",
+  "body": "suv",
+  "tier": "cao-cap",
+  "lux": true,
+  "sort": 40
+ },
+ {
+  "id": "bmw-3-series",
+  "slug": "bmw-3-series",
+  "brand": "BMW",
+  "model": "3 Series",
+  "body": "sedan",
+  "tier": "cao-cap",
+  "lux": true,
+  "sort": 41
+ },
+ {
+  "id": "bmw-5-series",
+  "slug": "bmw-5-series",
+  "brand": "BMW",
+  "model": "5 Series",
+  "body": "sedan",
+  "tier": "cao-cap",
+  "lux": true,
+  "sort": 42
+ },
+ {
+  "id": "bmw-x5",
+  "slug": "bmw-x5",
+  "brand": "BMW",
+  "model": "X5",
+  "body": "suv",
+  "tier": "cao-cap",
+  "lux": true,
+  "sort": 43
+ },
+ {
+  "id": "lexus-es",
+  "slug": "lexus-es",
+  "brand": "Lexus",
+  "model": "ES",
+  "body": "sedan",
+  "tier": "cao-cap",
+  "lux": true,
+  "sort": 44
+ },
+ {
+  "id": "lexus-rx",
+  "slug": "lexus-rx",
+  "brand": "Lexus",
+  "model": "RX",
+  "body": "suv",
+  "tier": "cao-cap",
+  "lux": true,
+  "sort": 45
+ }
+]

@@ -1,0 +1,174 @@
+[
+ {
+  "id": "steg-dsp-s6",
+  "tag": "STEG · Italia",
+  "title": "DSP S6",
+  "subtitle": "Amply / DSP chế tác thủ công",
+  "description": "6 kênh công suất Class-D mát, gọn, kèm bộ xử lý DSP. Âm thanh sạch, méo tiếng cực thấp.",
+  "specs": [
+   "6 × 35W",
+   "≥77 dB SNR",
+   "≤0.01% THD"
+  ],
+  "echo": "STEG",
+  "video": "/video/steg-dsp-s6-hero.mp4",
+  "poster": "/video/steg-dsp-s6-hero.webp",
+  "product": "amply-dsp-8-kenh-steg-dsp-s6",
+  "theme": "#0d0c0b",
+  "glow": "#4a3a22",
+  "published": true,
+  "sort": 2,
+  "group": "Amply / DSP",
+  "link": "/san-pham?c=amply-dsp",
+  "tagline": "Công suất & xử lý âm"
+ },
+ {
+  "id": "steg-st10p",
+  "tag": "STEG · Italia",
+  "title": "ST10P",
+  "subtitle": "Sub hơi đóng thùng 10 inch",
+  "description": "Loa sub hơi hi-end Italia đóng thùng sẵn, lắp gọn trong cốp xe. Dải trầm sâu từ 26 Hz, chất âm châu Âu.",
+  "specs": [
+   "200W RMS",
+   "26–1000 Hz",
+   "84.5 dB"
+  ],
+  "echo": "STEG",
+  "video": "/video/steg-st10p-hero.mp4",
+  "poster": "/video/steg-st10p-hero.webp",
+  "product": "loa-sub-hoi-steg-st10p",
+  "theme": "#0d0c0b",
+  "glow": "#4a3a22",
+  "group": "Sub hơi",
+  "link": "/san-pham?c=sub-hoi",
+  "published": true,
+  "sort": 1,
+  "tagline": "Bass sâu, uy lực"
+ },
+ {
+  "id": "bos-b8-8",
+  "tag": "BOS · Best of Sound",
+  "title": "B8.8",
+  "subtitle": "Slim Active Subwoofer 8\"",
+  "description": "8 kênh DSP và 6 kênh amply tích hợp trong thân loa. Cắm jack zin, chơi được ngay trên VinFast VF3 – VF7.",
+  "specs": [
+   "220W RMS",
+   "8 kênh DSP",
+   "Class AB"
+  ],
+  "echo": "BOS",
+  "video": "/video/bos-b8-8-hero.mp4",
+  "poster": "/video/bos-b8-8-hero.webp",
+  "product": "loa-sub-dien-o-to-bos-b8-8",
+  "theme": "#110d0a",
+  "glow": "#5a3818",
+  "published": false,
+  "sort": 4
+ },
+ {
+  "id": "dls-acw10i",
+  "tag": "DLS · Thụy Điển",
+  "title": "ACW10I",
+  "subtitle": "Active Slim 10\" Subwoofer",
+  "description": "Bass sâu hơn, gọn dưới ghế ngồi. Amply Class AB cùng nút Kick Bass cho tiếng trầm bật và sống động.",
+  "specs": [
+   "200W RMS",
+   "450W Max",
+   "Kick Bass"
+  ],
+  "echo": "DLS",
+  "video": "/video/dls-acw10i-hero.mp4",
+  "poster": "/video/dls-acw10i-hero.webp",
+  "product": "loa-sub-dien-dls-acw10i",
+  "theme": "#111214",
+  "glow": "#46464a",
+  "published": true,
+  "sort": 0,
+  "group": "Sub điện",
+  "link": "/san-pham?c=sub-dien",
+  "tagline": "Gọn gầm ghế, cắm là chạy"
+ },
+ {
+  "id": "steg-dk500-1",
+  "tag": "STEG · Italia",
+  "title": "DK500.1",
+  "subtitle": "Amply mono 1 kênh",
+  "description": "Một kênh, dồn hết cho sub: 500W RMS ở 2 ohm, lọc Low-pass 50–250 Hz và Subsonic, đủ sức kéo loa sub hơi.",
+  "specs": [
+   "500W RMS @ 2Ω",
+   "Low-pass 50–250 Hz",
+   "7–18 V DC"
+  ],
+  "echo": "STEG",
+  "video": "/video/steg-dk500-1-v2-hero.mp4",
+  "poster": "/video/steg-dk500-1-v2-hero.webp",
+  "product": "amply-1-kenh-steg-dk500-1",
+  "theme": "#0a0d14",
+  "glow": "#22355a",
+  "group": "Amply mono",
+  "link": "/san-pham?c=amply-1-kenh",
+  "published": true,
+  "sort": 3,
+  "tagline": "Dồn trọn lực cho sub"
+ },
+ {
+  "id": "steg-mdsp8",
+  "tag": "STEG · Italia",
+  "title": "MDSP8",
+  "subtitle": "Amply + DSP 2 trong 1",
+  "description": "Một khối gọn, đủ công suất lẫn xử lý âm. DSP 8 kênh, Bluetooth 5.0, lắp gọn dưới ghế hoặc trong cốp.",
+  "specs": [
+   "Amply + DSP",
+   "8 kênh DSP",
+   "Bluetooth 5.0"
+  ],
+  "echo": "STEG",
+  "video": "/video/steg-mdsp8-hero.mp4",
+  "poster": "/video/steg-mdsp8-hero.webp",
+  "product": "amply-dsp-6-kenh-steg-mdsp-8",
+  "theme": "#0a0d14",
+  "glow": "#22355a",
+  "published": false,
+  "sort": 5
+ },
+ {
+  "id": "steg-sa-8w",
+  "tag": "STEG · Italia",
+  "title": "SA-8W",
+  "subtitle": "Sub điện gầm ghế 8 inch",
+  "description": "Thân mỏng nằm gọn dưới ghế, 200W RMS cho tiếng trầm chắc và sâu. Lắp nhanh, giữ nguyên cốp xe.",
+  "specs": [
+   "200W RMS",
+   "35–150 Hz",
+   "95 dB"
+  ],
+  "echo": "STEG",
+  "video": "/video/steg-sa-8w-hero.mp4",
+  "poster": "/video/steg-sa-8w-hero.webp",
+  "product": "loa-sub-dien-steg-sa-8w",
+  "theme": "#0d0c0b",
+  "glow": "#4a3a22",
+  "published": false,
+  "sort": 0
+ },
+ {
+  "id": "vinsub-vs-8-pro",
+  "tag": "Vinsub · Sub điện",
+  "title": "VS-8 PRO",
+  "subtitle": "Nhỏ mà có lực",
+  "description": "Loa bass 8 inch, chuyên trị dải trầm 30–150 Hz. Trọn bộ phụ kiện, cắm là chạy, tinh chỉnh dễ dàng.",
+  "specs": [
+   "120W",
+   "8 inch",
+   "30–150 Hz"
+  ],
+  "echo": "VINSUB",
+  "video": "/video/vinsub-vs-8-pro-hero.mp4",
+  "poster": "/video/vinsub-vs-8-pro-hero.webp",
+  "product": "loa-sub-dien-vinsub-vs-8-pro",
+  "theme": "#0a0d14",
+  "glow": "#22355a",
+  "published": false,
+  "sort": 3
+ }
+]

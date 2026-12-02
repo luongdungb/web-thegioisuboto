@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+Astro.response.status = 404;
+---
+<Base title="Không tìm thấy trang" noindex>
+  <section class="nf wrap">
+    <p class="code gold-text">404</p>
+    <h1>Trang này đã đổi địa chỉ hoặc không còn nữa</h1>
+    <p class="lead">Thử tìm sản phẩm hoặc quay lại trang chủ.</p>
+    <div class="btns">
+      <a href="/san-pham" class="btn btn-gold"><Icon name="search" />Tìm sản phẩm</a>
+      <a href="/" class="btn btn-ghost">Về trang chủ</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 70vh; display: grid; place-content: center; text-align: center; justify-items: center; gap: 16px; padding-top: var(--header-h); }
+  .code { font-size: clamp(96px, 18vw, 200px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; }
+  h1 { font-size: clamp(24px, 3vw, 36px); max-width: 22ch; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+</style>

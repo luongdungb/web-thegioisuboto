@@ -1,0 +1,123 @@
+---
+// Hộp chọn sản phẩm để so sánh: liệt kê sản phẩm cùng nhóm, tìm kiếm, bật/tắt tối đa 3.
+// Mở từ bất kỳ trang nào: openComparePicker(group, label) trong scripts/config-store.ts
+---
+<dialog class="cmp-picker" data-cmp-picker aria-labelledby="cmp-title">
+  <div class="cmp-head">
+    <div>
+      <h2 id="cmp-title" data-cmp-title>So sánh</h2>
+      <p class="cmp-sub" data-cmp-sub>Chọn tối đa 3 sản phẩm.</p>
+    </div>
+    <button type="button" class="cmp-close" data-cmp-close aria-label="Đóng">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+    </button>
+  </div>
+  <div class="cmp-search">
+    <label class="sr-only" for="cmp-q">Tìm sản phẩm</label>
+    <input id="cmp-q" class="input" type="search" placeholder="Tìm theo tên, thương hiệu…" autocomplete="off" data-cmp-q />
+  </div>
+  <ul class="cmp-list" data-cmp-list></ul>
+  <div class="cmp-foot">
+    <p class="cmp-count" data-cmp-count role="status"></p>
+    <a class="btn btn-gold" href="/so-sanh" data-cmp-go>Xem so sánh</a>
+  </div>
+</dialog>
+
+<style is:global>
+  .cmp-picker {
+    width: min(760px, calc(100vw - 2rem)); max-height: min(86vh, 900px); padding: 0; margin: auto;
+    border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); color: var(--text); color-scheme: dark;
+    box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.9);
+  }
+  .cmp-picker[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .cmp-picker::backdrop { background: rgba(5, 4, 3, 0.75); backdrop-filter: blur(6px); }
+  .cmp-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; padding: 20px 24px 14px; border-bottom: 1px solid var(--line); }
+  .cmp-head h2 { font-size: 21px; }
+  .cmp-sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .cmp-close { width: 44px; height: 44px; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; color: var(--text); flex: none; }
+  .cmp-close:hover { background: rgba(255, 255, 255, 0.06); color: var(--gold-3); }
+  .cmp-search { padding: 14px 24px 6px; }
+  .cmp-list { list-style: none; margin: 0; padding: 0 24px; overflow-y: auto; }
+  .cmp-list li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .cmp-list li.on { background: linear-gradient(90deg, rgba(217, 178, 106, 0.08), transparent 70%); }
+  .cmp-list img { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; padding: 4px; background: radial-gradient(circle at 50% 40%, #fbf7ef, #ddd3c0); }
+  .cmp-list .nm { font-weight: 600; font-size: 14.5px; line-height: 1.3; }
+  .cmp-list .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .cmp-list button {
+    min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: transparent; color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; transition: 0.2s;
+  }
+  .cmp-list button:hover:not([disabled]) { border-color: var(--gold); color: var(--gold-3); }
+  .cmp-list button[aria-pressed='true'] { background: var(--gold-grad); color: var(--gold-ink); border-color: transparent; }
+  .cmp-list button[disabled] { opacity: 0.35; cursor: not-allowed; }
+  .cmp-list .none { display: block; color: var(--muted); padding: 32px 0; border: 0; }
+  .cmp-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 24px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .cmp-count { font-size: 13.5px; color: var(--text-2); }
+  .cmp-foot .btn[aria-disabled='true'] { opacity: 0.4; pointer-events: none; }
+  @media (max-width: 560px) {
+    .cmp-list li { grid-template-columns: 52px minmax(0, 1fr); }
+    .cmp-list img { width: 52px; height: 52px; }
+    .cmp-list button { grid-column: 2; justify-self: start; }
+    .cmp-foot .btn { width: 100%; }
+  }
+</style>
+
+<script>
+  import { getCompare, toggleCompare, COMPARE_MAX } from '../scripts/config-store';
+  import { loadCatalog, escapeHtml as esc } from '../scripts/catalog-client';
+
+  const dlg = document.querySelector<HTMLDialogElement>('[data-cmp-picker]')!;
+  const title = dlg.querySelector<HTMLElement>('[data-cmp-title]')!;
+  const sub = dlg.querySelector<HTMLElement>('[data-cmp-sub]')!;
+  const list = dlg.querySelector<HTMLElement>('[data-cmp-list]')!;
+  const q = dlg.querySelector<HTMLInputElement>('[data-cmp-q]')!;
+  const count = dlg.querySelector<HTMLElement>('[data-cmp-count]')!;
+  const go = dlg.querySelector<HTMLAnchorElement>('[data-cmp-go]')!;
+  const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  let group = '';
+  let opener: Element | null = null;
+
+  async function render() {
+    const c = await loadCatalog();
+    const chosen = getCompare();
+    const words = fold(q.value.trim()).split(/\s+/).filter(Boolean);
+    const items = c.products
+      .filter((p) => p.g === group && words.every((w) => fold(`${p.n} ${p.bn} ${p.cl}`).includes(w)))
+      .sort((a, b) => Number(chosen.includes(b.s)) - Number(chosen.includes(a.s)));
+    const full = chosen.length >= COMPARE_MAX;
+    list.innerHTML = items.length ? items.map((p) => {
+      const on = chosen.includes(p.s);
+      const spec = p.sp.slice(0, 2).map((x) => `${esc(x.k)}: ${esc(x.v)}`).join(' · ');
+      return `<li class="${on ? 'on' : ''}"><img src="${p.i}" alt="" width="64" height="64" loading="lazy">
+        <div><p class="nm">${esc(p.n)}</p><p class="sub">${esc(p.bn)} · ${esc(p.cl)}${spec ? ` · ${spec}` : ''}</p></div>
+        <button type="button" data-cmp="${p.s}" aria-pressed="${on}" ${!on && full ? 'disabled' : ''}>${on ? 'Đang so sánh' : 'So sánh'}</button></li>`;
+    }).join('') : '<li class="none">Không có sản phẩm khớp.</li>';
+    count.textContent = `Đã chọn ${chosen.length}/${COMPARE_MAX}${full ? ' — bỏ bớt để chọn sản phẩm khác.' : ''}`;
+    go.setAttribute('aria-disabled', String(chosen.length < 2));
+    go.textContent = chosen.length < 2 ? 'Chọn thêm để so sánh' : `Xem so sánh ${chosen.length} sản phẩm`;
+  }
+
+  list.addEventListener('click', (e) => {
+    const s = (e.target as HTMLElement).closest<HTMLElement>('[data-cmp]')?.dataset.cmp;
+    if (s) toggleCompare(s);
+  });
+  addEventListener('tgsb:store', () => { if (dlg.open) render(); });
+  q.addEventListener('input', render);
+  dlg.querySelector('[data-cmp-close]')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => (opener as HTMLElement | null)?.focus?.());
+  // đang ở trang so sánh thì chỉ đóng hộp, không tải lại trang
+  go.addEventListener('click', (e) => { if (location.pathname.replace(/\/$/, '') === '/so-sanh') { e.preventDefault(); dlg.close(); } });
+
+  addEventListener('tgsb:compare-pick', async (e) => {
+    const d = (e as CustomEvent<{ group: string; label?: string }>).detail;
+    group = d.group;
+    opener = document.activeElement;
+    title.textContent = `So sánh ${d.label ? d.label.toLowerCase() : 'sản phẩm'}`;
+    sub.textContent = `Chọn tối đa ${COMPARE_MAX} sản phẩm cùng loại để đặt thông số cạnh nhau.`;
+    q.value = '';
+    await render();
+    dlg.showModal();
+    q.focus();
+  });
+</script>

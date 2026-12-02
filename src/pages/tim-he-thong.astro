@@ -1,0 +1,200 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getSite, getPackages } from '../lib/catalog';
+const [site, packages] = await Promise.all([getSite(), getPackages()]);
+
+const questions = [
+  { id: 'goal', title: 'Bạn muốn chiếc xe nghe thế nào?', options: [
+    { v: 'ro', label: 'Thêm bass cho loa zin', hint: 'Nâng cấp nhẹ, giữ nguyên loa và màn hình zin' },
+    { v: 'san-khau', label: 'Bass chắc, hoà quyện với cả dàn', hint: 'Có DSP căn chỉnh để tiếng trầm không bị tách riêng' },
+    { v: 'bass', label: 'Bass sâu, mạnh, có lực', hint: 'Nghe nhạc sôi động, cảm nhận rõ tiếng trầm' },
+    { v: 'thi-dau', label: 'Đỉnh cao, hướng tới thi đấu', hint: 'Đầu tư lâu dài, chuẩn sân khấu giải đấu' },
+  ] },
+  { id: 'music', title: 'Bạn hay nghe nhạc gì nhất?', options: [
+    { v: 'pop', label: 'Nhạc trẻ, pop, ballad', hint: 'Cân bằng giọng và nhạc nền' },
+    { v: 'giong', label: 'Bolero, nhạc vàng, acoustic', hint: 'Giọng ca và nhạc cụ mộc là trọng tâm' },
+    { v: 'bass', label: 'EDM, remix, hip-hop', hint: 'Nhiều tiếng trầm và nhịp mạnh' },
+    { v: 'all', label: 'Đủ loại', hint: 'Cần hệ thống dễ nghe với mọi thể loại' },
+  ] },
+  { id: 'trunk', title: 'Bạn có cần giữ nguyên cốp xe?', options: [
+    { v: 'giu', label: 'Giữ nguyên cốp', hint: 'Thiết bị lắp gọn dưới ghế' },
+    { v: 'dung', label: 'Dùng được một phần cốp', hint: 'Cho phép đặt sub hoặc amply trong cốp' },
+  ] },
+  { id: 'level', title: 'Bạn định nâng cấp ở mức nào?', options: [
+    { v: '1', label: 'Cơ bản', hint: 'Sub điện gầm ghế, dùng màn hình zin' },
+    { v: '2', label: 'Trung cấp', hint: 'Sub điện kèm amply DSP để căn chỉnh' },
+    { v: '3', label: 'Cao cấp', hint: 'Sub hơi, amply rời và DSP' },
+    { v: '4', label: 'Không giới hạn', hint: 'Cấu hình sub và amply thi đấu' },
+  ] },
+];
+---
+<Base title="Tìm hệ thống phù hợp" description="Trả lời 4 câu hỏi về gu nhạc, cốp xe và mức nâng cấp để nhận gợi ý cấu hình âm thanh từ thiết bị chính hãng.">
+  <div class="quiz-page" data-quiz data-packages={JSON.stringify(packages)} data-zalo={site.zalo}>
+    <div class="wrap narrow">
+      <div class="progress" aria-hidden="true"><span data-bar></span></div>
+      <form class="quiz" data-form onsubmit="return false">
+        {questions.map((q, i) => (
+          <fieldset class="step" data-step={i} hidden={i !== 0}>
+            <legend><span class="eyebrow">Câu {i + 1}/{questions.length}</span><h1>{q.title}</h1></legend>
+            <div class="opts">
+              {q.options.map((o) => (
+                <label class="opt">
+                  <input type="radio" name={q.id} value={o.v} required />
+                  <span class="box"><strong>{o.label}</strong><small>{o.hint}</small><span class="tick"><Icon name="check" size={16} /></span></span>
+                </label>
+              ))}
+            </div>
+            <div class="nav">
+              {i > 0 && <button type="button" class="btn btn-ghost" data-back><Icon name="arrowLeft" />Quay lại</button>}
+              <button type="button" class="btn btn-gold" data-next disabled>{i === questions.length - 1 ? 'Xem gợi ý' : 'Tiếp tục'}<Icon name="arrowRight" /></button>
+            </div>
+          </fieldset>
+        ))}
+      </form>
+
+      <section class="result" data-result hidden aria-live="polite" tabindex="-1">
+        <p class="eyebrow">Gợi ý cho bạn</p>
+        <h1 data-r-name></h1>
+        <p class="lead" data-r-for></p>
+        <ul class="why" data-r-why></ul>
+        <ul class="items" data-r-items></ul>
+        <div class="nav">
+          <button type="button" class="btn btn-gold" data-r-add><Icon name="sliders" />Đưa vào ghép hệ thống</button>
+          <a class="btn btn-ghost" data-r-zalo target="_blank" rel="noopener"><Icon name="chat" />Hỏi kỹ thuật viên qua Zalo</a>
+          <button type="button" class="btn btn-ghost" data-restart>Làm lại</button>
+        </div>
+        <p class="fine">Gợi ý dựa trên danh mục chính hãng. Kỹ thuật viên sẽ điều chỉnh theo xe thực tế và báo giá trọn gói gồm công lắp.</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .quiz-page { padding: calc(var(--header-h) + 56px) 0 40px; min-height: 80vh; background: radial-gradient(60% 50% at 50% 0%, rgba(217, 178, 106, 0.1), transparent 70%); }
+  .narrow { max-width: 780px; }
+  .progress { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-bottom: 36px; }
+  .progress span { display: block; height: 100%; width: 25%; background: var(--gold-grad); transition: width 0.5s var(--ease); }
+  .step { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; }
+  .step h1, .result h1 { font-size: clamp(28px, 4vw, 42px); margin-top: 12px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+  .opt { position: relative; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; inset: 0; pointer-events: none; }
+  .box { position: relative; display: grid; gap: 4px; height: 100%; padding: 20px 48px 20px 20px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); transition: border-color 0.2s, background-color 0.2s, transform 0.25s var(--ease); }
+  .box strong { font-weight: 600; font-size: 16.5px; }
+  .box small { color: var(--muted); font-size: 13.5px; }
+  .tick { position: absolute; top: 18px; right: 16px; width: 24px; height: 24px; border-radius: 99px; border: 1px solid var(--line-strong); display: grid; place-items: center; color: transparent; transition: 0.2s; }
+  .opt:hover .box { border-color: var(--gold); transform: translateY(-2px); }
+  .opt input:checked + .box { border-color: var(--gold); background: linear-gradient(135deg, rgba(217, 178, 106, 0.14), var(--surface) 70%); }
+  .opt input:checked + .box .tick { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+  .opt input:focus-visible + .box { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .nav { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+  .result:focus { outline: none; }
+  .result .lead { margin-top: 12px; }
+  .why { margin: 20px 0 0; padding-left: 1.2em; color: var(--text-2); display: grid; gap: 6px; font-size: 14.5px; }
+  .why li::marker { color: var(--gold); }
+  .items { list-style: none; margin: 24px 0 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+  .fine { margin-top: 20px; font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 640px) { .opts { grid-template-columns: 1fr; } }
+</style>
+
+<style is:global>
+  .quiz-page .items li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .quiz-page .items img { width: 64px; height: 64px; object-fit: contain; padding: 4px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, #fbf7ef, #ddd3c0); }
+  .quiz-page .items .role { font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .quiz-page .items a { font-weight: 600; font-size: 15px; }
+  .quiz-page .items a:hover { color: var(--gold-3); }
+  .quiz-page .items .added { margin-left: 8px; color: var(--ok); font-size: 11px; letter-spacing: 0; text-transform: none; }
+</style>
+
+<script>
+  import { getConfig, setConfig } from '../scripts/config-store';
+  import { catalogMap, escapeHtml as esc } from '../scripts/catalog-client';
+
+  type Item = { slug: string; qty: number; role: string; added?: boolean };
+  type Pkg = { slug: string; name: string; level: number; tier: string; for: string; items: Item[] };
+
+  const root = document.querySelector<HTMLElement>('[data-quiz]')!;
+  const packages = JSON.parse(root.dataset.packages!) as Pkg[];
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+  const result = root.querySelector<HTMLElement>('[data-result]')!;
+  const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+  let current = 0;
+  let picked: Item[] = [];
+
+  const show = (i: number) => {
+    steps.forEach((s, k) => { s.hidden = k !== i; });
+    current = i;
+    bar.style.width = `${((i + 1) / (steps.length + 1)) * 100}%`;
+    (steps[i].querySelector<HTMLInputElement>('input:checked') ?? steps[i].querySelector<HTMLInputElement>('input'))?.focus();
+  };
+  form.addEventListener('change', (e) => {
+    const step = (e.target as HTMLElement).closest<HTMLElement>('[data-step]')!;
+    step.querySelector<HTMLButtonElement>('[data-next]')!.disabled = false;
+  });
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-back]')) show(current - 1);
+    if (t.closest('[data-next]')) current < steps.length - 1 ? show(current + 1) : recommend();
+    if (t.closest('[data-restart]')) {
+      form.reset();
+      steps.forEach((s) => (s.querySelector<HTMLButtonElement>('[data-next]')!.disabled = true));
+      result.hidden = true; form.hidden = false; show(0);
+    }
+  });
+
+  // Gợi ý: lấy gói theo mức nâng cấp, rồi điều chỉnh theo câu trả lời
+  async function recommend() {
+    const a = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const catalog = await catalogMap();
+    const why: string[] = [];
+    let level = Number(a.level);
+    if (a.goal === 'thi-dau' && level < 4) { level = 4; why.push('Bạn hướng tới thi đấu nên gợi ý cấu hình cao nhất.'); }
+    if (a.goal === 'san-khau' && level < 2) { level = 2; why.push('Để tiếng bass hoà quyện với cả dàn cần DSP căn chỉnh, nên gợi ý từ mức trung cấp.'); }
+    if (a.goal === 'bass' && a.trunk === 'dung' && level < 3) { level = 3; why.push('Bạn muốn bass sâu, mạnh và dùng được cốp nên gợi ý sub hơi với amply rời.'); }
+    const pkg = packages.find((p) => p.level === level) ?? packages[0];
+    let items: Item[] = pkg.items.map((i) => ({ ...i }));
+
+    const grp = (s: string) => catalog.get(s)?.g ?? '';
+    const subFor = (lv: number) => (lv >= 3 ? 'loa-sub-dien-dls-acw10i' : 'loa-sub-dien-steg-sa-8w');
+    const hasSub = () => items.some((i) => ['sub-hoi', 'sub-dien'].includes(grp(i.slug)));
+
+    if (a.trunk === 'giu' && items.some((i) => grp(i.slug) === 'sub-hoi')) {
+      items = items.filter((i) => grp(i.slug) !== 'sub-hoi' && i.role !== 'Amply sub');
+      items.push({ slug: subFor(level), qty: 1, role: 'Sub điện gầm ghế', added: true });
+      why.push('Bạn muốn giữ cốp nên thay sub trong cốp bằng sub điện gầm ghế, có sẵn amply.');
+    }
+    if ((a.goal === 'bass' || a.music === 'bass') && !hasSub()) {
+      items.push({ slug: subFor(level), qty: 1, role: 'Sub điện gầm ghế', added: true });
+      why.push('Bạn thích tiếng trầm nên thêm sub điện, gọn dưới ghế.');
+    }
+    if (a.music === 'giong' && level <= 2) why.push('Nhạc nhẹ, giọng hát chỉ cần sub điện gầm ghế là đủ đầy, không cần sub hơi lớn.');
+    if (!why.length) why.push(`Gói ${pkg.tier.toLowerCase()} khớp với mức nâng cấp bạn chọn.`);
+    picked = items.filter((i) => catalog.has(i.slug));
+
+    result.querySelector('[data-r-name]')!.textContent = pkg.name;
+    result.querySelector('[data-r-for]')!.textContent = pkg.for;
+    result.querySelector('[data-r-why]')!.innerHTML = why.map((w) => `<li>${esc(w)}</li>`).join('');
+    result.querySelector('[data-r-items]')!.innerHTML = picked.map((i) => {
+      const p = catalog.get(i.slug)!;
+      return `<li><img src="${p.i}" alt="" width="64" height="64" loading="lazy">
+        <div><p class="role">${esc(i.role)}${i.added ? '<span class="added">theo câu trả lời</span>' : ''}</p>
+        <a href="/san-pham/${p.s}">${esc(p.n)}</a></div></li>`;
+    }).join('');
+    result.querySelector<HTMLAnchorElement>('[data-r-zalo]')!.href = root.dataset.zalo!;
+    bar.style.width = '100%';
+    form.hidden = true;
+    result.hidden = false;
+    result.focus();
+    scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  result.querySelector('[data-r-add]')!.addEventListener('click', () => {
+    const cfg = getConfig();
+    for (const it of picked) { const f = cfg.find((c) => c.slug === it.slug); if (f) f.qty += it.qty; else cfg.push({ slug: it.slug, qty: it.qty }); }
+    setConfig(cfg);
+    location.href = '/ghep-he-thong';
+  });
+</script>

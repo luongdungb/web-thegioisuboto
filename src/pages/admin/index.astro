@@ -1,0 +1,87 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import Icon from '../../components/Icon.astro';
+import { checkSecret, endSession, hasSession, isConfigured, startSession, tooManyAttempts, clientIp } from '../../lib/server/auth';
+import { COLLECTIONS } from '../../lib/server/admin-schema';
+import { list } from '../../lib/server/store';
+
+const secure = Astro.url.protocol === 'https:';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('action') === 'logout') {
+    endSession('admin', Astro.cookies);
+    return Astro.redirect('/admin', 303);
+  }
+  if (tooManyAttempts(`admin:${clientIp(Astro.request, Astro.clientAddress ?? '')}`, 6)) {
+    error = 'Sai mật khẩu quá nhiều lần. Thử lại sau 10 phút.';
+  } else if (checkSecret('admin', String(form.get('password') ?? ''))) {
+    startSession('admin', Astro.cookies, secure);
+    const next = Astro.url.searchParams.get('next') ?? '';
+    return Astro.redirect(next.startsWith('/admin/') ? next : '/admin', 303);
+  } else {
+    error = 'Mật khẩu không đúng.';
+  }
+}
+const loggedIn = hasSession('admin', Astro.cookies);
+const counts = loggedIn
+  ? await Promise.all(COLLECTIONS.filter((c) => !c.singleton).map(async (c) => ({ c, n: (await list(c.name)).length })))
+  : [];
+const products = loggedIn ? await list<{ price: number | null; showPrice: boolean }>('products') : [];
+const priced = products.filter((p) => p.price).length;
+const shown = products.filter((p) => p.price && p.showPrice).length;
+---
+<Admin title={loggedIn ? 'Tổng quan' : 'Đăng nhập'} loggedIn={loggedIn}>
+  {!loggedIn ? (
+    <form method="post" class="card login">
+      <h1>Quản trị <span class="serif gold-text">thegioisuboto</span></h1>
+      {!isConfigured('admin') && <p class="notice">Chưa đặt ADMIN_PASSWORD và SESSION_SECRET trong biến môi trường (.env hoặc hPanel). Trang quản trị bị khoá cho tới khi có hai biến này.</p>}
+      <div class="field">
+        <label for="pw">Mật khẩu</label>
+        <input id="pw" name="password" type="password" class="input" required autocomplete="current-password" aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'pw-err' : undefined} />
+        {error && <p id="pw-err" class="error" role="alert">{error}</p>}
+      </div>
+      <button class="btn btn-gold" type="submit"><Icon name="lock" size={18} />Đăng nhập</button>
+      <a href="/" class="muted back">← Về website</a>
+    </form>
+  ) : (
+    <>
+      <div class="a-head"><h1>Tổng quan</h1></div>
+      <div class="price-card card">
+        <div>
+          <p class="eyebrow">Giá sản phẩm</p>
+          <p><strong>{priced}</strong> / {products.length} sản phẩm đã nhập giá · <strong>{shown}</strong> đang bật "Hiện giá"</p>
+          <p class="muted">Bật/tắt giá từng sản phẩm ngay trong danh sách Sản phẩm, hoặc đổi chế độ chung ở Cài đặt chung → Hiển thị giá.</p>
+        </div>
+        <div class="pc-acts">
+          <a class="btn btn-gold btn-sm" href="/admin/products">Mở danh sách sản phẩm</a>
+          <a class="btn btn-ghost btn-sm" href="/admin/site/site">Cài đặt hiển thị giá</a>
+        </div>
+      </div>
+      <div class="tiles">
+        {counts.map(({ c, n }) => (
+          <a href={`/admin/${c.name}`} class="card tile">
+            <Icon name={c.icon as any} size={22} />
+            <strong>{n}</strong>
+            <span>{c.label}</span>
+          </a>
+        ))}
+      </div>
+    </>
+  )}
+</Admin>
+<style>
+  .login { width: min(420px, 100%); padding: 32px; display: grid; gap: 16px; }
+  .login h1 { font-size: 26px; }
+  .back { font-size: 13px; text-align: center; }
+  .price-card { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; padding: 22px; margin-bottom: 20px; }
+  .price-card p { margin-top: 6px; }
+  .price-card strong { color: var(--gold-3); }
+  .price-card .muted { font-size: 13.5px; }
+  .pc-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .tile { display: grid; gap: 4px; padding: 18px; }
+  .tile :global(svg) { color: var(--gold); }
+  .tile strong { font-size: 28px; margin-top: 6px; }
+  .tile span { color: var(--text-2); font-size: 14px; }
+</style>

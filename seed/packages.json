@@ -1,0 +1,91 @@
+[
+ {
+  "id": "them-bass-loa-zin",
+  "slug": "them-bass-loa-zin",
+  "name": "Thêm bass cho loa zin",
+  "level": 1,
+  "tier": "Cơ bản",
+  "for": "Giữ nguyên loa và màn hình zin, thêm sub điện gầm ghế cho tiếng trầm chắc. Lắp nhanh trong ngày, không mất cốp.",
+  "items": [
+   {
+    "slug": "loa-sub-dien-steg-sa-8w",
+    "qty": 1,
+    "role": "Sub điện gầm ghế"
+   }
+  ],
+  "sort": 0
+ },
+ {
+  "id": "sub-dien-dsp",
+  "slug": "sub-dien-dsp",
+  "name": "Sub điện + Amply DSP",
+  "level": 2,
+  "tier": "Trung cấp",
+  "for": "Sub điện gầm ghế kèm amply DSP 8 kênh để chia dải và căn chỉnh âm thanh cả xe. Không đụng cốp.",
+  "items": [
+   {
+    "slug": "amply-dsp-8-kenh-steg-dsp-s6",
+    "qty": 1,
+    "role": "Amply / DSP"
+   },
+   {
+    "slug": "loa-sub-dien-steg-sa-8w",
+    "qty": 1,
+    "role": "Sub điện"
+   }
+  ],
+  "sort": 1
+ },
+ {
+  "id": "sub-hoi-hi-end",
+  "slug": "sub-hoi-hi-end",
+  "name": "Sub hơi hi-end",
+  "level": 3,
+  "tier": "Cao cấp",
+  "for": "Sub hơi DLS 10 inch với amply mono riêng và bộ xử lý DSP 8 kênh. Tiếng trầm sâu, sạch, dành cho người nghe kỹ.",
+  "items": [
+   {
+    "slug": "amply-mono-dls-cci500",
+    "qty": 1,
+    "role": "Amply sub"
+   },
+   {
+    "slug": "bo-xu-ly-tin-hieu-8-kenh-resolut-t-dsp-mk2",
+    "qty": 1,
+    "role": "Bộ xử lý DSP"
+   },
+   {
+    "slug": "loa-sub-hoi-dls-mcw10",
+    "qty": 1,
+    "role": "Subwoofer"
+   }
+  ],
+  "sort": 2
+ },
+ {
+  "id": "cau-hinh-thi-dau",
+  "slug": "cau-hinh-thi-dau",
+  "name": "Cấu hình thi đấu",
+  "level": 4,
+  "tier": "Đỉnh cao",
+  "for": "Sub hơi Audiocircle, amply STEG Competition và Amply/DSP 12 kênh Resolut. Cấu hình hướng tới sân khấu thi đấu.",
+  "items": [
+   {
+    "slug": "amply-dsp-12-kenh-resolut-x12-dsp",
+    "qty": 1,
+    "role": "Amply / DSP 12 kênh"
+   },
+   {
+    "slug": "amply-2-kenh-steg-k2-04-competition",
+    "qty": 1,
+    "role": "Amply sub"
+   },
+   {
+    "slug": "loa-sub-hoi-audiocircle-ml-s10",
+    "qty": 1,
+    "role": "Subwoofer"
+   }
+  ],
+  "sort": 3
+ }
+]

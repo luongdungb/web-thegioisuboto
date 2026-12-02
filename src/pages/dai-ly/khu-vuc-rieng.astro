@@ -1,0 +1,169 @@
+---
+// Đăng nhập đối tác / khu đại lý: một mật khẩu chung (DEALER_ACCESS_CODE) → cookie ký.
+// Đã đăng nhập: thấy giá trên toàn website, bảng giá đại lý + tồn kho, tài liệu bán hàng.
+// ?next=/duong-dan → đăng nhập xong quay lại trang đó (vd. trang sản phẩm đang xem).
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getSite, getProducts, getBrands, getCategories, getDocs, vnd } from '../../lib/catalog';
+import { checkSecret, endSession, hasSession, isConfigured, startSession, isBlocked, recordFailure, clientIp } from '../../lib/server/auth';
+
+const secure = Astro.url.protocol === 'https:';
+// chỉ cho quay về đường dẫn nội bộ, chặn chuyển hướng ra trang khác
+const safeNext = (v: unknown) => {
+  const t = String(v ?? '');
+  const ok = t.startsWith('/') && !t.startsWith('//') && !t.includes('\\') && !/\s/.test(t);
+  return ok ? t : '';
+};
+const next = safeNext(Astro.url.searchParams.get('next'));
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('action') === 'logout') {
+    endSession('dealer', Astro.cookies);
+    return Astro.redirect('/dai-ly/khu-vuc-rieng', 303);
+  }
+  const rlKey = `dealer:${clientIp(Astro.request, Astro.clientAddress ?? '')}`;
+  if (isBlocked(rlKey)) {
+    error = 'Nhập sai quá nhiều lần. Thử lại sau 10 phút hoặc gọi phòng kinh doanh.';
+  } else if (checkSecret('dealer', String(form.get('code') ?? ''))) {
+    startSession('dealer', Astro.cookies, secure);
+    return Astro.redirect(safeNext(form.get('next')) || '/dai-ly/khu-vuc-rieng', 303);
+  } else {
+    recordFailure(rlKey);
+    error = 'Mật khẩu không đúng. Kiểm tra lại hoặc liên hệ phòng kinh doanh để nhận mật khẩu.';
+  }
+}
+const loggedIn = hasSession('dealer', Astro.cookies);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+
+const [site, products, brands, categories, docs] = await Promise.all([getSite(), getProducts(), getBrands(), getCategories(), getDocs()]);
+const brandName = new Map(brands.map((b) => [b.slug, b.name]));
+---
+<Base title={loggedIn ? 'Khu đại lý' : 'Đăng nhập đối tác'} description="Khu dành riêng cho đại lý chính hãng: giá sản phẩm, giá đại lý, tồn kho, tài liệu bán hàng." noindex>
+  <section class="area">
+    <div class="wrap">
+      {!loggedIn ? (
+        <div class="login card">
+          <span class="lock"><Icon name="user" size={26} /></span>
+          <h1>Đăng nhập <span class="serif gold-text">đối tác</span></h1>
+          <p class="muted">Dành cho đại lý: xem giá sản phẩm trên toàn website, giá đại lý, tồn kho và tài liệu bán hàng.</p>
+          {!isConfigured('dealer') && <p class="notice">Chưa cấu hình mật khẩu đối tác (DEALER_ACCESS_CODE, SESSION_SECRET). Xem README phần biến môi trường.</p>}
+          <form method="post" class="lform">
+            {next && <input type="hidden" name="next" value={next} />}
+            <div class="field">
+              <label for="code">Mật khẩu đối tác</label>
+              <div class="pw">
+                <input id="code" name="code" type="password" class="input" required autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'code-err' : undefined} />
+                <button type="button" class="pw-eye" aria-label="Hiện mật khẩu" aria-pressed="false" data-eye><Icon name="eye" size={18} /></button>
+              </div>
+              {error && <p id="code-err" class="error" role="alert">{error}</p>}
+            </div>
+            <button class="btn btn-gold" type="submit"><Icon name="key" size={18} />Đăng nhập</button>
+          </form>
+          <p class="hint">Chưa có mật khẩu? Gọi <a href={`tel:${site.hotlineTel}`}>{site.hotline}</a>.</p>
+        </div>
+      ) : (
+        <div class="inside">
+          <div class="top">
+            <div>
+              <p class="eyebrow">Khu đại lý</p>
+              <h1>Xin chào, <span class="serif gold-text">đối tác</span></h1>
+              <p class="muted">Bạn đang xem giá trên toàn website. Giá, giá đại lý và tồn kho chỉ hiển thị cho đối tác đã đăng nhập.</p>
+              <a class="link-arrow" href="/san-pham">Xem sản phẩm kèm giá<Icon name="arrowRight" /></a>
+            </div>
+            <form method="post"><input type="hidden" name="action" value="logout" /><button class="btn btn-ghost btn-sm" type="submit"><Icon name="logout" size={16} />Đăng xuất</button></form>
+          </div>
+
+          <h2>Tài liệu bán hàng</h2>
+          {docs.length ? (
+            <ul class="docs">{docs.map((d) => (
+              <li class="card"><Icon name="book" size={20} /><div><strong>{d.title}</strong>{d.note && <span class="muted">{d.note}</span>}</div><a class="btn btn-ghost btn-sm" href={`/dai-ly/tai-lieu/${d.file}`}><Icon name="download" size={16} />Tải</a></li>
+            ))}</ul>
+          ) : <p class="muted">Chưa có tài liệu. Quản trị viên thêm tài liệu trong trang quản trị → Tài liệu đại lý.</p>}
+
+          <div class="pl-head">
+            <h2>Bảng giá đại lý & tồn kho</h2>
+            <div class="pl-tools">
+              <label class="sr-only" for="pl-c">Hạng mục</label>
+              <select id="pl-c" class="select"><option value="">Mọi hạng mục</option>{categories.map((c) => <option value={c.slug}>{c.label}</option>)}</select>
+              <label class="sr-only" for="pl-q">Tìm</label>
+              <input id="pl-q" class="input" type="search" placeholder="Tìm sản phẩm…" />
+              <button type="button" class="btn btn-ghost btn-sm" onclick="print()"><Icon name="print" size={16} />In</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="pl" data-pl>
+              <thead><tr><th scope="col">Sản phẩm</th><th scope="col">Thương hiệu</th><th scope="col" class="num">Giá bán lẻ</th><th scope="col" class="num">Giá đại lý</th><th scope="col">Tồn kho</th></tr></thead>
+              <tbody>
+                {products.map((p) => (
+                  <tr data-c={p.category} data-n={p.name.toLowerCase()}>
+                    <td><a href={`/san-pham/${p.slug}`}>{p.name}</a></td>
+                    <td>{brandName.get(p.brand)}</td>
+                    <td class="num">{p.price ? vnd(p.price) : '—'}</td>
+                    <td class="num gold">{p.dealerPrice ? vnd(p.dealerPrice) : '—'}</td>
+                    <td>{p.stock || <span class="muted">liên hệ</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .area { padding: calc(var(--header-h) + 48px) 0 40px; min-height: 80vh; background: radial-gradient(60% 50% at 50% 0%, rgba(217, 178, 106, 0.1), transparent 70%); }
+  .login { max-width: 520px; margin: 0 auto; padding: clamp(28px, 4vw, 44px); display: grid; gap: 14px; text-align: center; justify-items: center; }
+  .lock { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; background: rgba(217, 178, 106, 0.1); border: 1px solid var(--line-strong); color: var(--gold-3); }
+  .login h1 { font-size: 32px; }
+  .lform { width: 100%; display: grid; gap: 14px; text-align: left; margin-top: 8px; }
+  .lform .input { font-size: 17px; padding-right: 50px; }
+  .pw { position: relative; }
+  .pw-eye { position: absolute; right: 4px; top: 50%; translate: 0 -50%; width: 42px; height: 42px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; }
+  .pw-eye:hover, .pw-eye[aria-pressed='true'] { color: var(--gold-3); }
+  .hint a { color: var(--gold-3); }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .top h1 { font-size: clamp(30px, 4vw, 44px); margin: 10px 0; }
+  h2 { font-size: 22px; margin: 40px 0 16px; }
+  .docs { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .docs li { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px 18px; }
+  .docs li > :global(svg) { color: var(--gold); }
+  .docs div { display: grid; }
+  .docs .muted { font-size: 13px; }
+  .pl-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
+  .pl-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 40px 0 16px; }
+  .pl-tools .select { width: 200px; }
+  .pl-tools .input { width: 220px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); }
+  .pl { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px; }
+  .pl th, .pl td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+  .pl th { position: sticky; top: 0; background: var(--surface-2); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .pl .num { text-align: right; white-space: nowrap; }
+  .pl .gold { color: var(--gold-3); font-weight: 600; }
+  .pl a:hover { color: var(--gold-3); }
+  .pl tr[hidden] { display: none; }
+</style>
+
+<script>
+  const eye = document.querySelector<HTMLButtonElement>('[data-eye]');
+  eye?.addEventListener('click', () => {
+    const input = document.querySelector<HTMLInputElement>('#code')!;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eye.setAttribute('aria-pressed', String(show));
+    eye.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+  });
+
+  const table = document.querySelector<HTMLTableElement>('[data-pl]');
+  if (table) {
+    const c = document.querySelector<HTMLSelectElement>('#pl-c')!;
+    const q = document.querySelector<HTMLInputElement>('#pl-q')!;
+    const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    const apply = () => { const w = q.value.toLowerCase().trim(); rows.forEach((r) => (r.hidden = !((!c.value || r.dataset.c === c.value) && (!w || r.dataset.n!.includes(w))))); };
+    c.addEventListener('change', apply);
+    q.addEventListener('input', apply);
+  }
+</script>

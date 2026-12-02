@@ -1,0 +1,76 @@
+[
+ {
+  "id": "sub-dien-gam-ghe-la-gi",
+  "slug": "sub-dien-gam-ghe-la-gi",
+  "type": "academy",
+  "title": "Sub điện gầm ghế là gì, có đáng lắp không?",
+  "excerpt": "Loa sub có sẵn amply bên trong, nằm gọn dưới ghế. Cách nhanh nhất để xe có tiếng trầm mà không mất cốp.",
+  "cover": "/video/steg-sa-8w-tvc.webp",
+  "date": "2026-11-30",
+  "body": "Loa zin trên đa số xe phổ thông chỉ xuống tới khoảng 80–100 Hz. Phần trầm sâu hơn — tiếng trống kick, tiếng bass của nhạc EDM, tiếng đàn contrabass — gần như biến mất.\n\n## Sub điện khác sub thường ở đâu?\n\nSub thường cần thùng loa, amply rời và dây nguồn lớn, thường đặt trong cốp. **Sub điện** gói cả ba thứ vào một hộp mỏng: loa bass, thùng và amply. Vì vậy nó vừa dưới ghế và lắp trong vài giờ.\n\n## Khi nào nên chọn sub điện?\n\n- Bạn muốn thêm tiếng trầm nhưng giữ nguyên cốp xe.\n- Bạn dùng màn hình zin hoặc màn Android, không định lắp DSP lớn.\n- Bạn thích nghe nhạc trẻ, nhạc vàng, ballad — cần bass tròn, không cần bass thi đấu.\n\n## Chọn 8 inch hay 10 inch?\n\nGầm ghế đa số sedan và SUV cỡ C vừa sub 8 inch. Xe rộng gầm ghế (SUV cỡ D, MPV) có thể lắp 10 inch cho tiếng trầm sâu hơn. Hãy đo khoảng trống dưới ghế trước khi chọn, hoặc nhờ đại lý kiểm tra.",
+  "published": true,
+  "sort": 0
+ },
+ {
+  "id": "cong-suat-rms-va-max",
+  "slug": "cong-suat-rms-va-max",
+  "type": "academy",
+  "title": "Công suất RMS và Max: con số nào mới quan trọng?",
+  "excerpt": "Thông số Max thường gấp đôi RMS. Đọc đúng hai con số này giúp bạn ghép loa và amply không bị cháy, không bị yếu.",
+  "cover": "/video/dls-acw10i-tvc.webp",
+  "date": "2026-11-28",
+  "body": "Trên hộp loa và amply thường có hai con số công suất. Ví dụ DLS ACW10I ghi **200W RMS** và **450W Max**.\n\n## RMS là công suất làm việc liên tục\n\nRMS là mức thiết bị chịu được lâu dài mà không méo tiếng, không nóng quá mức. Đây là con số dùng để ghép loa với amply.\n\n## Max là công suất đỉnh trong tích tắc\n\nMax chỉ đạt được trong những khoảnh khắc rất ngắn, như một cú đánh trống. Con số này đẹp trên bao bì nhưng không nói lên tiếng loa mạnh hay yếu.\n\n## Quy tắc ghép đơn giản\n\n- Công suất RMS của amply nên bằng 75–150% công suất RMS của loa ở cùng trở kháng.\n- Amply yếu hơn loa quá nhiều dễ bị méo (clipping) khi vặn lớn — đây mới là nguyên nhân cháy loa thường gặp.\n- Luôn so sánh RMS với RMS, cùng trở kháng (4Ω với 4Ω).",
+  "published": true,
+  "sort": 1
+ },
+ {
+  "id": "dsp-de-lam-gi",
+  "slug": "dsp-de-lam-gi",
+  "type": "academy",
+  "title": "DSP để làm gì trong dàn âm thanh xe hơi?",
+  "excerpt": "Ngồi lệch một bên nên tiếng loa gần đến tai trước. DSP sửa thời gian, âm lượng và EQ từng loa để giọng ca đứng giữa taplo.",
+  "cover": "/video/bos-b8-8-tvc.webp",
+  "date": "2026-11-25",
+  "body": "Trong xe, người lái ngồi gần loa trái hơn loa phải. Âm thanh từ loa trái đến tai sớm hơn vài phần nghìn giây, khiến giọng ca bị kéo lệch về một bên.\n\n## DSP làm ba việc chính\n\n- **Căn thời gian (time alignment):** làm trễ loa gần để âm thanh mọi loa đến tai cùng lúc.\n- **Phân tần (crossover):** chia dải tần đúng cho treble, mid và sub, mỗi loa chỉ chơi phần mình giỏi nhất.\n- **Cân bằng (EQ):** sửa các dải bị cộng hưởng do nội thất xe.\n\n## Kết quả\n\nGiọng ca đứng giữa taplo như sân khấu trước mặt, tiếng bass hòa vào dàn loa thay vì nghe rõ là phát ra từ ghế. Một số sub điện như BOS B8.8 đã tích hợp sẵn DSP 8 kênh.",
+  "published": true,
+  "sort": 2
+ },
+ {
+  "id": "ra-mat-website-thegioisuboto",
+  "slug": "ra-mat-website-thegioisuboto",
+  "type": "news",
+  "title": "Ra mắt website thegioisuboto",
+  "excerpt": "Tra cứu sản phẩm, ghép hệ thống, tìm đại lý chính hãng gần bạn — tất cả ở một nơi.",
+  "cover": "/video/vinsub-vs-8-pro-tvc.webp",
+  "date": "2026-11-30",
+  "body": "Website mới giúp bạn chọn đúng thiết bị âm thanh cho xe:\n\n- Danh mục sản phẩm chính hãng từ sub điện, sub hơi và amply STEG, DLS, Audiocircle, BOS, Vinsub và nhiều thương hiệu khác.\n- Công cụ ghép hệ thống và xuất báo giá PDF.\n- Tìm đại lý theo tỉnh thành, kiểm tra đại lý chính hãng.\n- Học viện với kiến thức âm thanh xe hơi dễ hiểu.",
+  "published": true,
+  "sort": 4
+ },
+ {
+  "id": "mau-khuyen-mai",
+  "slug": "mau-khuyen-mai",
+  "type": "promo",
+  "title": "Mẫu bài khuyến mãi",
+  "excerpt": "Đây là bài mẫu để xem bố cục. Sửa hoặc xoá trong trang quản trị.",
+  "cover": "/video/bos-b8-8-tvc.webp",
+  "date": "2026-11-30",
+  "until": "",
+  "body": "Nội dung chương trình khuyến mãi. Sửa trong trang quản trị → Bài viết.",
+  "sample": true,
+  "published": true,
+  "sort": 5
+ },
+ {
+  "id": "sub-dien-hay-sub-hoi",
+  "slug": "sub-dien-hay-sub-hoi",
+  "type": "academy",
+  "title": "Sub điện hay sub hơi: chọn loại nào cho xe của bạn?",
+  "excerpt": "Sub điện gọn, lắp nhanh, giữ cốp. Sub hơi cho tiếng trầm sâu và lực hơn nhưng cần thùng loa và amply rời.",
+  "cover": "/video/bos-b8-8-hero.webp",
+  "date": "2026-11-20",
+  "body": "## Sub điện (sub gầm ghế)\n\nLoa bass, thùng loa và amply nằm chung trong một hộp mỏng. Đặt dưới ghế phụ hoặc trong cốp, cắm tín hiệu từ màn hình zin là chạy.\n\n- Ưu điểm: gọn, lắp trong vài giờ, không mất cốp, chi phí vừa phải.\n- Hạn chế: thùng nhỏ nên tiếng trầm không xuống sâu và mạnh bằng sub hơi cùng cỡ.\n\n## Sub hơi (sub thùng)\n\nChỉ là củ loa bass, cần đóng thùng riêng (hoặc chọn loại đóng thùng sẵn) và một amply rời để kéo. Thường đặt trong cốp hoặc hốc lốp dự phòng.\n\n- Ưu điểm: tiếng trầm sâu, lực, có thể nâng cấp từng phần (amply, DSP).\n- Hạn chế: tốn chỗ, lắp phức tạp hơn, cần đi dây nguồn lớn.\n\n## Chọn nhanh\n\n- Muốn thêm bass, giữ cốp, ngân sách vừa: **sub điện 8 – 10 inch**.\n- Nghe nhạc mạnh, muốn bass sâu và có lực: **sub hơi 10 – 12 inch + amply mono**.\n- Muốn giấu gọn mà vẫn dùng sub hơi: **sub lốp dự phòng**.",
+  "published": true,
+  "sort": 3
+ }
+]

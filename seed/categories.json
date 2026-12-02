@@ -1,0 +1,100 @@
+[
+ {
+  "id": "sub-dien",
+  "slug": "sub-dien",
+  "label": "Sub điện",
+  "parent": "",
+  "sort": 0
+ },
+ {
+  "id": "sub-dien-6-5-inch",
+  "slug": "sub-dien-6-5-inch",
+  "label": "Sub điện 6.5 inch",
+  "parent": "sub-dien",
+  "sort": 1
+ },
+ {
+  "id": "sub-dien-8-inch",
+  "slug": "sub-dien-8-inch",
+  "label": "Sub điện 8 inch",
+  "parent": "sub-dien",
+  "sort": 2
+ },
+ {
+  "id": "sub-dien-10-inch",
+  "slug": "sub-dien-10-inch",
+  "label": "Sub điện 10 inch",
+  "parent": "sub-dien",
+  "sort": 3
+ },
+ {
+  "id": "sub-lop-du-phong",
+  "slug": "sub-lop-du-phong",
+  "label": "Sub lốp dự phòng",
+  "parent": "sub-dien",
+  "sort": 4
+ },
+ {
+  "id": "sub-hoi",
+  "slug": "sub-hoi",
+  "label": "Sub hơi",
+  "parent": "",
+  "sort": 5
+ },
+ {
+  "id": "sub-hoi-8-inch",
+  "slug": "sub-hoi-8-inch",
+  "label": "Sub hơi 8 inch",
+  "parent": "sub-hoi",
+  "sort": 6
+ },
+ {
+  "id": "sub-hoi-10-12-inch",
+  "slug": "sub-hoi-10-12-inch",
+  "label": "Sub hơi 10 - 12 inch",
+  "parent": "sub-hoi",
+  "sort": 7
+ },
+ {
+  "id": "amply",
+  "slug": "amply",
+  "label": "Amply",
+  "parent": "",
+  "sort": 8
+ },
+ {
+  "id": "amply-1-kenh",
+  "slug": "amply-1-kenh",
+  "label": "Amply 1 kênh",
+  "parent": "amply",
+  "sort": 9
+ },
+ {
+  "id": "amply-2-kenh",
+  "slug": "amply-2-kenh",
+  "label": "Amply 2 kênh",
+  "parent": "amply",
+  "sort": 10
+ },
+ {
+  "id": "amply-4-kenh",
+  "slug": "amply-4-kenh",
+  "label": "Amply 4 - 6 kênh",
+  "parent": "amply",
+  "sort": 11
+ },
+ {
+  "id": "amply-dsp",
+  "slug": "amply-dsp",
+  "label": "Amply tích hợp DSP",
+  "parent": "amply",
+  "sort": 12
+ },
+ {
+  "id": "bo-xu-ly-dsp",
+  "slug": "bo-xu-ly-dsp",
+  "label": "Bộ xử lý DSP",
+  "parent": "amply",
+  "sort": 13
+ }
+]

@@ -1,0 +1,255 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import { getSite, getCategories } from '../lib/catalog';
+const [site, categories] = await Promise.all([getSite(), getCategories()]);
+// thứ tự các nhóm trong bảng báo giá
+// các mục con, theo thứ tự danh mục (Sub điện → Sub hơi → Amply → Loa & phụ kiện)
+const groups = categories.filter((c) => c.parent);
+---
+<Base title="Ghép hệ thống" description="Tự chọn loa, sub, amply, DSP từ danh mục chính hãng, xem tổng giá và tải báo giá PDF.">
+  <section class="page-hero no-print">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Ghép hệ thống</span></nav>
+      <h1>Ghép hệ thống <span class="serif gold-text">của riêng bạn</span></h1>
+      <p class="lead">Chọn thiết bị cho từng vị trí, xem tổng giá bán lẻ rồi in hoặc lưu báo giá PDF gửi đại lý. Giá chưa gồm công lắp đặt, thùng loa và vật tư.</p>
+    </div>
+  </section>
+
+  <section class="wrap builder" data-builder data-groups={JSON.stringify(groups.map((g) => ({ s: g.slug, l: g.label })))}>
+    <div class="picker no-print">
+      <div class="tabs" role="tablist" aria-label="Hạng mục">
+        {groups.map((g, i) => <button type="button" role="tab" class:list={['tab', { on: i === 0 }]} aria-selected={i === 0 ? 'true' : 'false'} data-g={g.slug}>{g.label}</button>)}
+      </div>
+      <div class="pick-search">
+        <Icon name="search" size={18} />
+        <label class="sr-only" for="b-q">Tìm trong hạng mục</label>
+        <input id="b-q" class="input" type="search" placeholder="Tìm trong hạng mục…" autocomplete="off" />
+      </div>
+      <ul class="plist" data-plist aria-live="polite"><li class="muted loading">Đang tải danh mục…</li></ul>
+    </div>
+
+    <aside class="quote" id="bao-gia" aria-label="Hệ thống của bạn">
+      <div class="print-head">
+        <Logo />
+        <div>
+          <strong>BÁO GIÁ HỆ THỐNG ÂM THANH</strong>
+          <span>{site.hotline} · {site.email}</span>
+          <span data-date></span>
+        </div>
+      </div>
+      <div class="q-head">
+        <h2>Hệ thống của bạn</h2>
+        <span class="chip" data-qcount>0 thiết bị</span>
+      </div>
+      <div data-lines><p class="empty-q muted">Chưa có thiết bị. Chọn từ danh sách bên trái, hoặc dùng <a href="/tim-he-thong">gợi ý 4 câu hỏi</a> / <a href="/combo-loa">combo loa</a>.</p></div>
+      <div class="total">
+        <span>Tổng giá bán lẻ</span>
+        <strong class="gold-text" data-total>0 ₫</strong>
+      </div>
+      <p class="note muted" data-note></p>
+      <label class="field no-print"><span class="label">Ghi chú cho báo giá (dòng xe, yêu cầu…)</span><textarea class="textarea" rows="3" data-memo placeholder="Ví dụ: Mazda CX-5 2023, giữ đầu zin, thích nghe bolero"></textarea></label>
+      <p class="memo-print" data-memo-print></p>
+      <div class="q-actions no-print">
+        <button type="button" class="btn btn-gold" data-print><Icon name="print" />In / lưu PDF</button>
+        <a class="btn btn-ghost" href={site.zalo} target="_blank" rel="noopener"><Icon name="chat" />Gửi qua Zalo</a>
+        <button type="button" class="btn btn-ghost btn-sm" data-clear><Icon name="trash" size={16} />Xoá hết</button>
+      </div>
+      <p class="fine">{site.priceNote} Sản phẩm "Liên hệ" chưa tính vào tổng. Báo giá tham khảo, đại lý xác nhận giá cuối cùng.</p>
+    </aside>
+
+    <div class="mbar no-print off" data-mbar>
+      <div><small data-mcount>0 thiết bị</small><strong class="gold-text" data-mtotal>0 ₫</strong></div>
+      <a class="btn btn-gold btn-sm" href="#bao-gia">Xem báo giá</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .builder { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; padding-block: 32px; align-items: start; }
+  .builder > * { min-width: 0; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--text-2); font-size: 14px; }
+  .tab.on { background: var(--gold-grad); color: var(--gold-ink); border-color: transparent; font-weight: 600; }
+  .pick-search { position: relative; margin: 14px 0; }
+  .pick-search :global(svg) { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--gold); }
+  .pick-search .input { padding-left: 42px; }
+  .plist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; max-height: 70vh; overflow-y: auto; padding-right: 4px; }
+  .quote { position: sticky; top: calc(var(--header-h) + 16px); padding: 24px; border-radius: var(--r-lg); border: 1px solid var(--line-strong); background: radial-gradient(120% 50% at 100% 0%, rgba(217, 178, 106, 0.1), transparent 60%), var(--surface); }
+  .print-head { display: none; }
+  .q-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .q-head h2 { font-size: 22px; }
+  .empty-q { padding: 18px 0; font-size: 14px; }
+  .empty-q a { color: var(--gold-3); text-decoration: underline; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 16px; margin-top: 8px; border-top: 1px solid var(--line-strong); }
+  .total strong { font-size: 30px; font-weight: 800; }
+  .note { font-size: 13px; margin-top: 6px; }
+  .field { margin-top: 16px; }
+  .memo-print { display: none; }
+  .q-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .fine { margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .mbar { display: none; }
+  @media (max-width: 960px) {
+    .builder { grid-template-columns: minmax(0, 1fr); padding-bottom: 96px; }
+    .quote { position: static; scroll-margin-top: calc(var(--header-h) + 12px); }
+    .plist { max-height: none; }
+    .mbar { position: fixed; left: 12px; right: 82px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(22, 18, 14, 0.92); backdrop-filter: blur(12px); box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.8); transition: opacity 0.25s, translate 0.25s var(--ease); }
+    .mbar.off { opacity: 0; translate: 0 20px; pointer-events: none; }
+    .mbar div { display: grid; line-height: 1.25; min-width: 0; }
+    .mbar small { font-size: 12px; color: var(--muted); }
+    .mbar strong { font-size: 17px; white-space: nowrap; }
+  }
+  @media (max-width: 380px) { .q-actions .btn { flex: 1 1 100%; } }
+
+  @media print {
+    .builder { display: block; padding: 0; }
+    .quote { position: static; border: 0; background: none; padding: 0; color: #111; }
+    .print-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 2px solid #b98a3e; }
+    .print-head div { display: grid; text-align: right; font-size: 12px; }
+    .print-head strong { font-size: 15px; }
+    .q-head .chip { display: none; }
+    .total strong { color: #8a6424 !important; background: none !important; -webkit-text-fill-color: #8a6424; }
+    .memo-print { display: block; margin-top: 12px; font-size: 13px; white-space: pre-wrap; }
+    .fine { color: #555; }
+  }
+</style>
+
+<style is:global>
+  .builder .prow { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 10px; border-radius: var(--r); border: 1px solid var(--line); background: var(--bg-2); transition: border-color 0.2s; }
+  .builder .prow:hover { border-color: var(--line-strong); }
+  .builder .prow img, .builder .line img { width: 64px; height: 64px; object-fit: contain; padding: 4px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, #fbf7ef, #ddd3c0); mix-blend-mode: normal; }
+  .builder .prow .nm { display: grid; gap: 2px; min-width: 0; }
+  .builder .prow .nm a { font-weight: 600; font-size: 14.5px; }
+  .builder .prow .nm a:hover { color: var(--gold-3); }
+  .builder .prow .nm span { font-size: 12.5px; color: var(--muted); }
+  .builder .prow .pr { font-size: 13px; color: var(--gold-3); font-weight: 600; }
+  .builder .add { width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--gold-3); display: grid; place-items: center; }
+  .builder .add:hover { background: var(--gold); color: var(--gold-ink); }
+  .builder .add.in { background: rgba(108, 197, 150, 0.14); color: var(--ok); border-color: rgba(108, 197, 150, 0.4); }
+  .builder .gtitle { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 14px 0 6px; font-weight: 600; }
+  .builder .line { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .builder .line img { width: 48px; height: 48px; }
+  .builder .line .nm { font-size: 14px; font-weight: 500; line-height: 1.35; }
+  .builder .line .sub { font-size: 12.5px; color: var(--muted); }
+  .builder .line > div { min-width: 0; }
+  .builder .qty { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .builder .qty button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); display: grid; place-items: center; }
+  .builder .qty button:hover { border-color: var(--gold); color: var(--gold-3); }
+  .builder .qty output { min-width: 22px; text-align: center; font-weight: 600; }
+  .builder .lp { text-align: right; font-size: 13.5px; font-weight: 600; color: var(--gold-3); white-space: nowrap; }
+  .builder .lp.c { color: var(--muted); font-weight: 400; }
+  @media print {
+    .builder .line { grid-template-columns: 40px 1fr auto auto; color: #111; border-color: #ddd; }
+    .builder .qty button { display: none; }
+    .builder .lp { color: #111; }
+    .builder .gtitle { color: #8a6424; }
+  }
+</style>
+
+<script>
+  import { loadCatalog, escapeHtml as esc, vnd, type CP } from '../scripts/catalog-client';
+  import { getConfig, setConfig } from '../scripts/config-store';
+
+  const root = document.querySelector<HTMLElement>('[data-builder]')!;
+  const groups = JSON.parse(root.dataset.groups!) as { s: string; l: string }[];
+  const plist = root.querySelector<HTMLElement>('[data-plist]')!;
+  const search = root.querySelector<HTMLInputElement>('#b-q')!;
+  const memo = root.querySelector<HTMLTextAreaElement>('[data-memo]')!;
+  let group = groups[0]?.s ?? '';
+  let byslug = new Map<string, CP>();
+  let all: CP[] = [];
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const short = (p: CP) => p.sp.slice(0, 2).map((s) => `${s.k}: ${s.v}`).join(' · ');
+
+  function renderList() {
+    const q = norm(search.value.trim());
+    const inCfg = new Set(getConfig().map((l) => l.slug));
+    const items = all.filter((p) => p.c === group && (!q || norm(`${p.n} ${p.bn}`).includes(q)));
+    plist.innerHTML = items.length ? items.map((p) => `
+      <li class="prow">
+        <img src="${p.i}" alt="" loading="lazy" width="64" height="64">
+        <div class="nm"><a href="/san-pham/${p.s}">${esc(p.n)}</a><span>${esc(p.bn)}${short(p) ? ' · ' + esc(short(p)) : ''}</span>
+          <span class="pr">${p.pr ? vnd(p.pr) : 'Liên hệ'}</span></div>
+        <button type="button" class="add ${inCfg.has(p.s) ? 'in' : ''}" data-add="${p.s}" aria-label="${inCfg.has(p.s) ? 'Thêm một nữa' : 'Thêm'} ${esc(p.n)}">
+          ${inCfg.has(p.s) ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}
+        </button>
+      </li>`).join('') : '<li class="muted">Không có sản phẩm phù hợp.</li>';
+  }
+
+  function renderQuote() {
+    const cfg = getConfig().filter((l) => byslug.has(l.slug));
+    const lines = root.querySelector<HTMLElement>('[data-lines]')!;
+    let total = 0, missing = 0, count = 0;
+    const html = groups.map((g) => {
+      const ls = cfg.filter((l) => byslug.get(l.slug)!.c === g.s);
+      if (!ls.length) return '';
+      return `<p class="gtitle">${esc(g.l)}</p>` + ls.map((l) => {
+        const p = byslug.get(l.slug)!;
+        count += l.qty;
+        if (p.pr) total += p.pr * l.qty; else missing++;
+        return `<div class="line">
+          <img src="${p.i}" alt="" width="48" height="48">
+          <div><div class="nm"><a href="/san-pham/${p.s}">${esc(p.n)}</a></div>
+            <div class="qty"><button type="button" data-dec="${p.s}" aria-label="Bớt ${esc(p.n)}">−</button><output aria-label="Số lượng">${l.qty}</output><button type="button" data-inc="${p.s}" aria-label="Thêm ${esc(p.n)}">+</button>
+            <span class="sub">${p.pr ? '× ' + vnd(p.pr) : ''}</span></div></div>
+          <div class="lp ${p.pr ? '' : 'c'}">${p.pr ? vnd(p.pr * l.qty) : 'Liên hệ'}</div>
+        </div>`;
+      }).join('');
+    }).join('');
+    const empty = '<p class="empty-q muted">Chưa có thiết bị. Chọn từ danh sách bên trái, hoặc dùng <a href="/tim-he-thong">gợi ý 4 câu hỏi</a> / <a href="/combo-loa">combo loa</a>.</p>';
+    lines.innerHTML = html || empty;
+    root.querySelector('[data-total]')!.textContent = vnd(total);
+    root.querySelector('[data-qcount]')!.textContent = `${count} thiết bị`;
+    root.querySelector('[data-note]')!.textContent = missing ? `${missing} sản phẩm "Liên hệ" chưa có giá trong tổng.` : '';
+    root.querySelector<HTMLButtonElement>('[data-print]')!.disabled = count === 0;
+    root.querySelector('[data-mtotal]')!.textContent = vnd(total);
+    root.querySelector('[data-mcount]')!.textContent = `${count} thiết bị`;
+    mbar.dataset.count = String(count);
+    syncBar();
+  }
+
+  // Thanh tổng giá dính đáy (điện thoại): ẩn khi chưa có thiết bị hoặc khi khung báo giá đang hiện trên màn hình
+  const mbar = root.querySelector<HTMLElement>('[data-mbar]')!;
+  let quoteVisible = false;
+  function syncBar() { mbar.classList.toggle('off', quoteVisible || mbar.dataset.count === '0' || !mbar.dataset.count); }
+  new IntersectionObserver(([e]) => { quoteVisible = e.isIntersecting; syncBar(); }, { rootMargin: '0px 0px -30% 0px' })
+    .observe(root.querySelector('#bao-gia')!);
+
+  function change(slug: string, d: number) {
+    const cfg = getConfig();
+    const f = cfg.find((l) => l.slug === slug);
+    if (f) f.qty += d; else if (d > 0) cfg.push({ slug, qty: d });
+    setConfig(cfg);
+  }
+
+  root.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('button');
+    if (!t) return;
+    if (t.dataset.g) {
+      group = t.dataset.g;
+      root.querySelectorAll<HTMLButtonElement>('[data-g]').forEach((b) => { b.classList.toggle('on', b === t); b.setAttribute('aria-selected', String(b === t)); });
+      renderList();
+    }
+    if (t.dataset.add) change(t.dataset.add, 1);
+    if (t.dataset.inc) change(t.dataset.inc, 1);
+    if (t.dataset.dec) change(t.dataset.dec, -1);
+    if (t.hasAttribute('data-clear') && confirm('Xoá toàn bộ thiết bị trong hệ thống?')) setConfig([]);
+    if (t.hasAttribute('data-print')) {
+      root.querySelector('[data-date]')!.textContent = 'Ngày ' + new Date().toLocaleDateString('vi-VN');
+      root.querySelector('[data-memo-print]')!.textContent = memo.value.trim() ? 'Ghi chú: ' + memo.value.trim() : '';
+      print();
+    }
+  });
+  search.addEventListener('input', renderList);
+  addEventListener('tgsb:store', () => { renderList(); renderQuote(); });
+  addEventListener('storage', () => { renderList(); renderQuote(); });
+
+  loadCatalog().then((c) => {
+    all = c.products;
+    byslug = new Map(all.map((p) => [p.s, p]));
+    renderList();
+    renderQuote();
+  });
+</script>

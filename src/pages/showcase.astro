@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getInstalls, getProducts, getCars } from '../lib/catalog';
+const [installs, products, cars] = await Promise.all([getInstalls(), getProducts(), getCars()]);
+const bySlug = new Map(products.map((p) => [p.slug, p]));
+const carBrands = [...new Set([...installs.map((i) => i.carBrand), ...cars.map((c) => c.brand)].filter(Boolean))].sort();
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+---
+<Base title="Galeri lắp đặt" description="Xem thiết bị âm thanh chính hãng đã lắp trên dòng xe giống của bạn.">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Galeri lắp đặt</span></nav>
+      <p class="eyebrow" style="margin-top:14px">Showcase · Galeri lắp đặt</p>
+      <h1>Xem trước <span class="serif gold-text">trên xe giống của bạn</span></h1>
+      <p class="lead">Ảnh lắp đặt thực tế từ đại lý: tìm dòng xe, xem thiết bị đã dùng và đại lý thi công.</p>
+    </div>
+  </section>
+  <section class="wrap gal" data-gal>
+    <div class="bar">
+      <div class="search"><Icon name="search" size={18} /><label class="sr-only" for="g-q">Tìm dòng xe</label><input id="g-q" class="input" type="search" placeholder="Tìm dòng xe, ví dụ: CX-5, VF5…" /></div>
+      <label class="sr-only" for="g-b">Hãng xe</label>
+      <select id="g-b" class="select"><option value="">Tất cả hãng xe</option>{carBrands.map((b) => <option>{b}</option>)}</select>
+    </div>
+    {installs.length ? (
+      <div class="items">
+        {installs.map((x) => (
+          <article class="card item" data-b={x.carBrand} data-n={norm(`${x.car} ${x.title} ${x.dealer}`)}>
+            <div class="pics">{x.images.slice(0, 3).map((src, i) => <img src={src} alt={i === 0 ? x.title : ''} loading="lazy" />)}</div>
+            <div class="body">
+              <div class="tags"><span class="chip"><Icon name="car" size={12} />{x.car}</span>{x.sample && <span class="chip chip-sample">Dữ liệu mẫu</span>}</div>
+              <h2>{x.title}</h2>
+              {x.note && <p class="muted">{x.note}</p>}
+              {x.products.length > 0 && (
+                <ul class="used">{x.products.map((s) => bySlug.get(s)).filter(Boolean).map((p) => <li><a href={`/san-pham/${p!.slug}`}><img src={p!.image} alt="" />{p!.name}</a></li>)}</ul>
+              )}
+              {x.dealer && <p class="dealer"><Icon name="pin" size={14} />Thi công: <strong>{x.dealer}</strong></p>}
+            </div>
+          </article>
+        ))}
+      </div>
+    ) : <div class="empty"><strong>Galeri đang được cập nhật</strong>Ảnh lắp đặt thực tế sẽ sớm có tại đây.</div>}
+    <div class="empty" data-none hidden><strong>Chưa có ảnh cho dòng xe này</strong>Nhắn Zalo để xem ảnh lắp đặt thực tế từ đại lý.</div>
+  </section>
+</Base>
+<style>
+  .gal { padding-block: 32px; }
+  .bar { display: grid; grid-template-columns: 1fr 260px; gap: 12px; margin-bottom: 24px; }
+  .search { position: relative; }
+  .search :global(svg) { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--gold); }
+  .search .input { padding-left: 42px; }
+  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+  .item { overflow: hidden; }
+  .item[hidden] { display: none; }
+  .pics { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; aspect-ratio: 16 / 9; }
+  .pics img { width: 100%; height: 100%; object-fit: cover; }
+  .pics img:first-child { grid-row: span 2; }
+  .pics img:only-child { grid-column: span 2; }
+  .body { padding: 20px; display: grid; gap: 10px; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  h2 { font-size: 19px; }
+  .used { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .used a { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+  .used a:hover { color: var(--gold-3); }
+  .used img { width: 36px; height: 36px; object-fit: contain; border-radius: 8px; background: #efe8da; padding: 2px; }
+  .dealer { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--text-2); }
+  .dealer :global(svg) { color: var(--gold); }
+  @media (max-width: 640px) { .bar { grid-template-columns: 1fr; } }
+</style>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-gal]')!;
+  const q = root.querySelector<HTMLInputElement>('#g-q')!;
+  const b = root.querySelector<HTMLSelectElement>('#g-b')!;
+  const items = [...root.querySelectorAll<HTMLElement>('[data-n]')];
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
+  const apply = () => {
+    const w = norm(q.value);
+    let n = 0;
+    items.forEach((el) => { const ok = (!b.value || el.dataset.b === b.value) && (!w || el.dataset.n!.includes(w)); el.hidden = !ok; if (ok) n++; });
+    root.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0 || items.length === 0;
+  };
+  q.addEventListener('input', apply);
+  b.addEventListener('change', apply);
+</script>

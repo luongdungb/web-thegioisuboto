@@ -1,0 +1,222 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import Icon from '../../../components/Icon.astro';
+import { getColDef, parseForm, fieldValue, type Field } from '../../../lib/server/admin-schema';
+import { list, get, put, remove, type Doc } from '../../../lib/server/store';
+
+const def = getColDef(Astro.params.col!);
+if (!def) return Astro.rewrite('/404');
+const id = decodeURIComponent(Astro.params.id!);
+const isNew = id === 'moi' && !def.singleton;
+let doc = isNew ? ({ id: '', ...(def.newDefaults ?? {}), ...(def.fields.some((f) => f.name === 'date') ? { date: new Date().toISOString().slice(0, 10) } : {}) } as Doc) : await get<Doc>(def.name, id);
+if (!doc) return Astro.rewrite('/404');
+
+let errors: Record<string, string> = {};
+let flash: { ok: boolean; msg: string } | null = Astro.url.searchParams.has('saved') ? { ok: true, msg: 'Đã lưu.' } : null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('action') === 'delete' && !isNew && !def.singleton) {
+    await remove(def.name, id);
+    return Astro.redirect(`/admin/${def.name}?ok=${encodeURIComponent(`Đã xoá ${String(doc[def.titleField] ?? id)}`)}`, 303);
+  }
+  const parsed = parseForm(def, form, isNew ? undefined : doc);
+  errors = parsed.errors;
+  doc = parsed.doc;
+  if (isNew) {
+    // không ghi đè bản ghi đã có cùng id
+    const taken = new Set((await list<Doc>(def.name)).map((d) => d.id));
+    let base = doc.id, n = 2;
+    while (taken.has(doc.id)) doc.id = `${base}-${n++}`;
+    if (doc.slug === base) doc.slug = doc.id;
+    if (doc.sort == null || doc.sort === 0) doc.sort = taken.size;
+  }
+  if (Object.keys(errors).length === 0) {
+    await put(def.name, doc);
+    return Astro.redirect(`/admin/${def.name}/${encodeURIComponent(doc.id)}?saved=1`, 303);
+  }
+  flash = { ok: false, msg: 'Chưa lưu: kiểm tra các ô báo lỗi.' };
+}
+
+// danh sách chọn
+const [brands, categories, products, cars] = await Promise.all([list<Doc>('brands'), list<Doc>('categories'), list<Doc>('products'), list<Doc>('cars')]);
+const optionsOf = (f: Field) => {
+  if (f.options === 'brands') return brands.map((b) => ({ value: String(b.slug), label: String(b.name) }));
+  if (f.options === 'categories') return categories.filter((c) => c.parent).map((c) => ({ value: String(c.slug), label: `${categories.find((g) => g.slug === c.parent)?.label ?? ''} › ${c.label}` }));
+  if (f.options === 'categoryGroups') return categories.filter((c) => !c.parent && c.id !== doc!.id).map((c) => ({ value: String(c.slug), label: String(c.label) }));
+  if (f.options === 'carBrands') return [...new Set(cars.map((c) => String(c.brand)))].sort().map((b) => ({ value: b, label: b }));
+  return f.options ?? [];
+};
+const title = isNew ? `Thêm ${def.singular}` : String(doc[def.titleField] ?? doc.id);
+const needsRefs = def.fields.some((f) => f.type === 'refs');
+---
+<Admin title={title}>
+  <div class="a-head">
+    <div>
+      {!def.singleton && <nav class="crumbs" aria-label="Đường dẫn"><a href={`/admin/${def.name}`}>{def.label}</a><span aria-hidden="true">/</span><span>{isNew ? 'Thêm mới' : 'Sửa'}</span></nav>}
+      <h1>{title}</h1>
+    </div>
+    <div class="tools">
+      {!isNew && def.publicUrl && <a class="btn btn-ghost btn-sm" href={def.publicUrl(doc)} target="_blank" rel="noopener"><Icon name="eye" size={16} />Xem trên website</a>}
+    </div>
+  </div>
+  {flash && <p class:list={['flash', flash.ok ? 'ok' : 'err']} role="status">{flash.msg}</p>}
+
+  <form method="post" class="eform" data-eform>
+    <div class="fields">
+      {def.fields.map((f) => {
+        const v = fieldValue(f, doc);
+        const err = errors[f.name];
+        const fid = `f-${f.name}`;
+        const desc = [f.help ? `${fid}-h` : '', err ? `${fid}-e` : ''].filter(Boolean).join(' ') || undefined;
+        return (
+          <div class:list={['field', { full: f.full || ['textarea', 'body', 'json', 'gallery', 'specs', 'specgroups', 'images'].includes(f.type) }]}>
+            {f.type === 'bool' ? (
+              <label class="check"><input type="checkbox" id={fid} name={f.name} checked={Boolean(doc![f.name])} aria-describedby={desc} /><span>{f.label}</span></label>
+            ) : (
+              <label for={fid}>{f.label}{f.required && <span class="req" aria-hidden="true"> *</span>}</label>
+            )}
+            {f.type === 'text' && <input id={fid} name={f.name} class="input" value={v} required={f.required} aria-invalid={err ? 'true' : undefined} aria-describedby={desc} />}
+            {f.type === 'number' && <input id={fid} name={f.name} class="input" type="number" value={v} aria-describedby={desc} />}
+            {f.type === 'money' && <input id={fid} name={f.name} class="input" inputmode="numeric" value={v} placeholder="Ví dụ: 4500000" aria-describedby={desc} />}
+            {f.type === 'date' && <input id={fid} name={f.name} class="input" type="date" value={v} required={f.required} aria-describedby={desc} />}
+            {f.type === 'time' && <input id={fid} name={f.name} class="input" type="time" value={v} aria-describedby={desc} />}
+            {f.type === 'color' && <div class="color"><input type="color" value={v || '#000000'} data-color-for={fid} aria-label={`Chọn ${f.label}`} /><input id={fid} name={f.name} class="input" value={v} aria-describedby={desc} /></div>}
+            {f.type === 'select' && (
+              <select id={fid} name={f.name} class="select" required={f.required} aria-describedby={desc}>
+                {!f.required && <option value="">—</option>}
+                {optionsOf(f).map((o) => <option value={o.value} selected={o.value === v}>{o.label}</option>)}
+              </select>
+            )}
+            {f.type === 'tags' && (
+              <div class="tags" role="group" aria-label={f.label}>
+                {optionsOf(f).map((o) => <label class="check"><input type="checkbox" name={f.name} value={o.value} checked={((doc![f.name] as string[]) ?? []).includes(o.value)} /><span>{o.label}</span></label>)}
+              </div>
+            )}
+            {(f.type === 'textarea') && <textarea id={fid} name={f.name} class="textarea" rows="4" aria-describedby={desc}>{v}</textarea>}
+            {(f.type === 'body') && <textarea id={fid} name={f.name} class="textarea body" rows="18" aria-describedby={desc}>{v}</textarea>}
+            {(f.type === 'json') && <textarea id={fid} name={f.name} class="textarea mono" rows="8" spellcheck="false" aria-invalid={err ? 'true' : undefined} aria-describedby={desc}>{v}</textarea>}
+            {(f.type === 'specs' || f.type === 'specgroups' || f.type === 'lines') && <textarea id={fid} name={f.name} class="textarea" rows={f.type === 'lines' ? 4 : 12} aria-describedby={desc}>{v}</textarea>}
+            {f.type === 'refs' && <textarea id={fid} name={f.name} class="textarea mono" rows={f.name === 'product' ? 1 : 3} data-refs aria-describedby={desc}>{v}</textarea>}
+            {(f.type === 'image' || f.type === 'video' || f.type === 'file') && (
+              <div class="up">
+                {f.type === 'image' && <img class="prev" src={v || undefined} alt="" data-prev={fid} hidden={!v} />}
+                <input id={fid} name={f.name} class="input" value={v} required={f.required} placeholder={f.type === 'file' ? 'Tải file lên' : '/images/... hoặc /uploads/...'} aria-describedby={desc} />
+                <label class="btn btn-ghost btn-sm upbtn"><Icon name="upload" size={16} />Tải lên<input type="file" class="sr-only" data-upload={fid} data-area={f.type === 'file' ? 'private' : 'public'} accept={f.type === 'image' ? 'image/*' : f.type === 'video' ? 'video/mp4,video/webm' : '.pdf,.xlsx,.docx,.zip'} /></label>
+              </div>
+            )}
+            {(f.type === 'images' || f.type === 'gallery') && (
+              <div class="up multi">
+                <textarea id={fid} name={f.name} class="textarea mono" rows="5" aria-describedby={desc}>{v}</textarea>
+                <label class="btn btn-ghost btn-sm upbtn"><Icon name="upload" size={16} />Tải thêm ảnh<input type="file" class="sr-only" multiple accept="image/*" data-upload-append={fid} /></label>
+              </div>
+            )}
+            {f.help && <p id={`${fid}-h`} class="hint">{f.help}</p>}
+            {err && <p id={`${fid}-e`} class="error">{err}</p>}
+          </div>
+        );
+      })}
+    </div>
+    <p class="up-status" role="status" aria-live="polite" data-upstatus></p>
+    <div class="bar">
+      <button class="btn btn-gold" type="submit"><Icon name="check" size={18} />Lưu</button>
+      {!def.singleton && <a class="btn btn-ghost" href={`/admin/${def.name}`}>Huỷ</a>}
+    </div>
+  </form>
+
+  {!isNew && !def.singleton && (
+    <form method="post" class="del" onsubmit="return confirm('Xoá vĩnh viễn mục này? Không thể hoàn tác.')">
+      <input type="hidden" name="action" value="delete" />
+      <button class="btn btn-ghost btn-sm danger" type="submit"><Icon name="trash" size={16} />Xoá {def.singular} này</button>
+    </form>
+  )}
+
+  {needsRefs && (
+    <details class="refs-help">
+      <summary>Tra slug sản phẩm</summary>
+      <input class="input" type="search" placeholder="Gõ tên sản phẩm…" data-refq />
+      <ul data-reflist>{products.map((p) => <li data-n={String(p.name).toLowerCase()}><code>{p.slug}</code> {String(p.name)}</li>)}</ul>
+    </details>
+  )}
+</Admin>
+
+<style>
+  .eform { max-width: 1100px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; padding: 24px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); }
+  .field.full { grid-column: 1 / -1; }
+  .req { color: var(--gold); }
+  .check { display: inline-flex; gap: 10px; align-items: center; cursor: pointer; color: var(--text); font-size: 14.5px; min-height: 44px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--gold); }
+  .tags { display: flex; gap: 6px 18px; flex-wrap: wrap; }
+  .mono { font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: 13px; }
+  .body { font-size: 15px; line-height: 1.7; }
+  .color { display: flex; gap: 8px; }
+  .color input[type='color'] { width: 52px; height: 46px; border: 1px solid var(--line-strong); border-radius: 8px; background: none; padding: 2px; }
+  .up { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .up .input { flex: 1; min-width: 200px; }
+  .up.multi { align-items: flex-start; flex-direction: column; }
+  .up.multi .textarea { width: 100%; }
+  .prev { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; background: #efe8da; padding: 3px; }
+  .upbtn { cursor: pointer; }
+  .up-status { min-height: 22px; margin-top: 10px; font-size: 14px; color: var(--ok); }
+  .up-status.err { color: var(--danger); }
+  .bar { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 14px 0; background: linear-gradient(0deg, #0d0b09 70%, transparent); }
+  .del { margin-top: 28px; }
+  .danger { color: var(--danger); border-color: rgba(239, 107, 97, 0.4); }
+  .danger:hover { background: rgba(239, 107, 97, 0.1); color: var(--danger); border-color: var(--danger); }
+  .refs-help { margin-top: 28px; max-width: 700px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); }
+  .refs-help summary { cursor: pointer; color: var(--gold-3); }
+  .refs-help .input { margin: 12px 0; }
+  .refs-help ul { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; font-size: 13px; display: grid; gap: 4px; }
+  .refs-help li[hidden] { display: none; }
+  .refs-help code { color: var(--gold-3); user-select: all; }
+  @media (max-width: 760px) { .fields { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const status = document.querySelector<HTMLElement>('[data-upstatus]')!;
+  const say = (m: string, err = false) => { status.textContent = m; status.classList.toggle('err', err); };
+  async function upload(file: File, area: string) {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('area', area);
+    const r = await fetch('/admin/api/upload', { method: 'POST', body: fd });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Tải lên thất bại');
+    return j.url as string;
+  }
+  document.querySelectorAll<HTMLInputElement>('[data-upload]').forEach((inp) => inp.addEventListener('change', async () => {
+    const f = inp.files?.[0]; if (!f) return;
+    const target = document.getElementById(inp.dataset.upload!) as HTMLInputElement;
+    say(`Đang tải ${f.name}…`);
+    try {
+      target.value = await upload(f, inp.dataset.area!);
+      const prev = document.querySelector<HTMLImageElement>(`[data-prev="${inp.dataset.upload}"]`);
+      if (prev) { prev.src = target.value; prev.hidden = false; }
+      say(`Đã tải ${f.name}. Bấm Lưu để ghi lại.`);
+    } catch (e) { say((e as Error).message, true); }
+    inp.value = '';
+  }));
+  document.querySelectorAll<HTMLInputElement>('[data-upload-append]').forEach((inp) => inp.addEventListener('change', async () => {
+    const ta = document.getElementById(inp.dataset.uploadAppend!) as HTMLTextAreaElement;
+    for (const f of [...(inp.files ?? [])]) {
+      say(`Đang tải ${f.name}…`);
+      try { const url = await upload(f, 'public'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + url; say(`Đã tải ${f.name}. Bấm Lưu để ghi lại.`); }
+      catch (e) { say((e as Error).message, true); }
+    }
+    inp.value = '';
+  }));
+  document.querySelectorAll<HTMLInputElement>('[data-color-for]').forEach((c) => {
+    const t = document.getElementById(c.dataset.colorFor!) as HTMLInputElement;
+    c.addEventListener('input', () => (t.value = c.value));
+    t.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(t.value)) c.value = t.value; });
+  });
+  const rq = document.querySelector<HTMLInputElement>('[data-refq]');
+  rq?.addEventListener('input', () => { const w = rq.value.toLowerCase(); document.querySelectorAll<HTMLElement>('[data-reflist] li').forEach((li) => (li.hidden = !li.dataset.n!.includes(w))); });
+  // cảnh báo khi rời trang mà chưa lưu
+  const form = document.querySelector<HTMLFormElement>('[data-eform]')!;
+  let dirty = false;
+  form.addEventListener('input', () => (dirty = true));
+  form.addEventListener('submit', () => (dirty = false));
+  addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+</script>

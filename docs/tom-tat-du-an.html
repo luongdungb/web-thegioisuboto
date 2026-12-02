@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<title>Tóm tắt dự án thegioisuboto</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --ink: #1b1712; --muted: #6b6255; --gold: #a87a35; --line: #e6dccb; --bg: #faf6ef; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Be Vietnam Pro', Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h1 span { color: var(--gold); }
+  .sub { color: var(--muted); margin: 0 0 14px; }
+  h2 { font-size: 13pt; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--gold); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; color: var(--gold); break-after: avoid; }
+  p { margin: 4px 0; }
+  ul, ol { margin: 4px 0 6px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: var(--bg); padding: 1px 4px; border-radius: 3px; }
+  .box { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 8px 12px; margin: 8px 0; break-inside: avoid; }
+  .todo li::marker { content: '☐  '; color: var(--gold); }
+  .done { color: #2f7d55; font-weight: 600; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 9.5pt; }
+  .meta b { color: var(--muted); font-weight: 600; }
+  .req { counter-reset: r; list-style: none; padding: 0; }
+  .req > li { counter-increment: r; position: relative; padding: 6px 0 6px 30px; border-bottom: 1px dashed var(--line); break-inside: avoid; }
+  .req > li::before { content: counter(r); position: absolute; left: 0; top: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); color: #fff; font-size: 9pt; font-weight: 700; display: grid; place-items: center; }
+  .q { font-style: italic; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>Dự án website <span>thegioisuboto</span></h1>
+<p class="sub">Tóm tắt toàn bộ yêu cầu, quyết định và trạng thái — cập nhật 30/11/2026. Dùng để tiếp tục làm việc sau khi xoá đoạn chat.</p>
+
+<div class="box meta">
+  <div><b>Thư mục code:</b> <code>E:\CLAUDE WEB\thegioisuboto</code></div>
+  <div><b>Chạy thử:</b> <code>npm run dev -- --port 4400</code> → http://localhost:4400</div>
+  <div><b>Công nghệ:</b> Astro 7 + Node.js (adapter Node, standalone)</div>
+  <div><b>Trang quản trị:</b> http://localhost:4400/admin</div>
+  <div><b>CSDL:</b> MySQL (Hostinger); trên máy dùng file JSON trong <code>.data/</code></div>
+  <div><b>Mật khẩu thử, mã đại lý:</b> trong file <code>.env</code> (không đưa lên Git)</div>
+  <div><b>Hướng dẫn chi tiết:</b> <code>README.md</code> trong thư mục code</div>
+  <div><b>Git:</b> đã <code>git init</code>, nhánh <code>main</code>, đã stage, <b>chưa commit, chưa push</b></div>
+</div>
+
+<h2>1. Các yêu cầu của bạn (theo thứ tự)</h2>
+<ol class="req">
+  <li><b>Xây website cao cấp cho thegioisuboto</b> — hãng cung cấp các thương hiệu âm thanh xe hơi nổi tiếng. Node.js, đưa lên GitHub, deploy Hostinger. Giao diện theo video mẫu <code>E:\Hung len do\Still using an outdated website- You'.mp4</code>. Dữ liệu và ảnh lấy từ dự án MASTERTUNE (localhost:4321). Tính năng theo hub.concerto.id.</li>
+  <li><b>Trả lời câu hỏi làm rõ:</b> dự án mới, repo riêng · Hostinger gói Business/Cloud (Node.js Web App) · tông <b>đen sang + vàng đồng</b> · lấy cả 4 nhóm tính năng: công cụ chọn mua, showcase &amp; nội dung, mạng lưới đại lý, trang quản trị (CMS).</li>
+  <li><b>Hỏi Supabase có mất phí không</b> → có gói Free nhưng dự án bị tạm dừng nếu ~1 tuần không hoạt động; gói Pro ~25 USD/tháng. <b>Chốt dùng MySQL của Hostinger</b> (miễn phí), code viết để sau này chuyển sang Supabase dễ dàng.</li>
+  <li><b>Giá:</b> có bật/tắt hiển thị giá. <b>Logo:</b> thư mục <code>E:\CLAUDE\LOGO</code> (thực tế là logo các hãng, chưa có logo thegioisuboto). <b>Hero:</b> theo prompt slider 4 slide + 4 video TVC: STEG SA-8W, BOS B8.8, DLS ACW10I, VINSUB VS-8 PRO (trong <code>E:\CLAUDE\Thông số sản phẩm\</code>).</li>
+  <li><b>Không xem được web</b> → do tab trình duyệt bị đóng; địa chỉ đúng là localhost:4400.</li>
+  <li><b>Thông số &amp; thông tin sản phẩm</b> lấy theo mastertune.vn (mẫu: trang DLS PA6.20). <b>Danh mục sản phẩm</b> lấy theo thegioiloasuboto.com. <b>Hero</b> phải rõ ràng như video mẫu (bản cũ bị rối).</li>
+  <li><b>Hero:</b> không muốn nhòe; hiện nguyên video; bỏ phần chữ (nhãn, tên, mô tả, thông số); giữ 2 nút Khám phá &amp; Tư vấn lắp đặt.</li>
+  <li><b>Hero:</b> đưa nút tạm dừng / âm lượng lên góc video; nút trước/sau ra hai bên video; 2 nút Khám phá / Tư vấn tách trái – phải. <b>Dải danh mục</b> dưới hero: Sub điện – Sub hơi – Amply – Combo loa.</li>
+  <li><b>Nén các yêu cầu thành 1 file PDF</b> để xoá đoạn chat (chính là tài liệu này).</li>
+  <li><b>Nút tạm dừng/âm thanh che video</b> → tự ẩn như YouTube, chỉ hiện khi rê chuột/chạm; bấm vào video để dừng/phát.</li>
+  <li><b>Học tính năng so sánh</b> của MASTERTUNE → hộp chọn sản phẩm cùng loại + trang so sánh có ảnh, giá, tô sáng ô khác nhau.</li>
+  <li><b>Link gửi khách</b> → link Cloudflare Tunnel tạm (chỉ sống khi máy bật, mỗi lần mở lại đổi link). Mật khẩu quản trị đã đổi sang chuỗi mạnh trong <code>.env</code>.</li>
+  <li><b>Bỏ hết mục Loa &amp; phụ kiện</b> — web chuyên Sub điện, Sub hơi, Amply.</li>
+</ol>
+
+<h2>2. Đã làm xong</h2>
+
+<h3>Trang chủ</h3>
+<ul>
+  <li><b>Hero:</b> chiếu nguyên TVC 1920×1080, khung 16:9 trọn vẹn, không chữ đè, không làm mờ. Hết video tự chuyển video kế. Nút trước/sau ở hai bên video; tạm dừng + bật tiếng ở góc dưới trái video. Thanh dưới video: 01–04 (thanh tiến trình theo thời lượng) bên trái, <b>Khám phá [tên sản phẩm]</b> và <b>Tư vấn lắp đặt</b> (Zalo) bên phải. Video DLS dùng file <code>FINAL DLS ACW10I (sua anh dau).mp4</code>, đã xoá chữ "Master Tune".</li>
+  <li><b>Dải danh mục:</b> 4 mục Sub điện · Sub hơi · Amply · Combo loa (4 cột trên máy tính, 2×2 trên điện thoại).</li>
+  <li>Công cụ chọn mua, ô kiểm tra đại lý, số liệu, sản phẩm theo tab nhóm, phim TVC, thương hiệu, showcase, tin tức + học viện, sự kiện.</li>
+</ul>
+
+<h3>Danh mục (theo thegioiloasuboto.com)</h3>
+<table>
+  <tr><th>Nhóm</th><th>Mục con</th></tr>
+  <tr><td>Sub điện (17)</td><td>6.5 inch · 8 inch · 10 inch</td></tr>
+  <tr><td>Sub hơi (24)</td><td>8 inch · 10 – 12 inch · Sub lốp dự phòng</td></tr>
+  <tr><td>Amply (63)</td><td>1 kênh · 2 kênh · 4 – 6 kênh · Amply tích hợp DSP · Bộ xử lý DSP</td></tr>
+  
+  <tr><td>Combo loa</td><td>Trang <code>/combo-loa</code> — 4 combo chỉ gồm sub + amply: Thêm bass cho loa zin · Sub điện + Amply DSP · Sub hơi hi-end · Cấu hình thi đấu</td></tr>
+  <tr><td>Hàng thanh lý</td><td>Trang <code>/hang-thanh-ly</code> — gắn nhãn "Thanh lý" cho sản phẩm trong quản trị</td></tr>
+</table>
+
+<h3>Dữ liệu sản phẩm</h3>
+<ul>
+  <li>104 sản phẩm (chỉ Sub điện, Sub hơi, Amply — đã bỏ 93 loa cánh / mid-treble / phụ kiện), 8 thương hiệu, 102 đại lý (từ MASTERTUNE).</li>
+  <li>Từ mastertune.vn: thông số chia nhóm, mô tả, video YouTube (41), tình trạng, vị trí lắp, bảo hành. Đã bỏ các dòng nhắc Master Tune; ảnh trong phần mô tả không tải về.</li>
+  <li><b>Giá:</b> 83 sản phẩm có giá từ mastertune.vn, đang bật "Hiện" (ví dụ PA6.20: 3.600.000 ₫). Còn lại hiện "Liên hệ báo giá".</li>
+</ul>
+
+<h3>Các trang và tính năng</h3>
+<table>
+  <tr><th>Nhóm</th><th>Trang</th></tr>
+  <tr><td>Sản phẩm</td><td>Danh mục có lọc nhóm/mục con/thương hiệu/tìm kiếm · Chi tiết sản phẩm (giá, tình trạng, thông số theo nhóm, mô tả, video YouTube, TVC, vị trí lắp, bảo hành) · Thương hiệu</td></tr>
+  <tr><td>Công cụ chọn mua</td><td>Ghép hệ thống + in/lưu báo giá PDF · So sánh 3 sản phẩm cùng nhóm · Combo loa · Quiz 4 câu tìm hệ thống</td></tr>
+  <tr><td>Showcase &amp; nội dung</td><td>Galeri lắp đặt theo xe · Vinh danh · Tin tức &amp; khuyến mãi · Học viện (4 bài kiến thức) · Lịch sự kiện (thêm vào Google Calendar / .ics)</td></tr>
+  <tr><td>Đại lý</td><td>Tìm đại lý theo khu vực/tỉnh · Kiểm tra đại lý chính hãng · Khu đại lý (đăng nhập mã chung: giá đại lý, tồn kho, tài liệu) · Tra cứu bảo hành theo serial</td></tr>
+  <tr><td>Quản trị <code>/admin</code></td><td>Sửa sản phẩm (giá + bật/tắt hiện giá ngay trên danh sách), slide hero, bài viết, galeri, vinh danh, sự kiện, đại lý, thương hiệu, danh mục, combo, tài liệu đại lý, serial bảo hành, cài đặt chung (hotline, Zalo, chế độ hiển thị giá). Tải ảnh/video lên.</td></tr>
+</table>
+
+<h3>Thiết kế</h3>
+<ul>
+  <li>Nền đen ấm <code>#0b0907</code> + vàng đồng <code>#d9b26a</code>; chữ Be Vietnam Pro + Cormorant Garamond nghiêng (tự host, đủ dấu tiếng Việt).</li>
+  <li>Logo hiện tại là <b>logo chữ tạm</b> (<code>src/components/Logo.astro</code>).</li>
+</ul>
+
+<h2>3. Còn chờ bạn</h2>
+<ul class="todo">
+  <li><b>Thông tin liên hệ thật</b>: hotline, Zalo, email, địa chỉ — đang để số tạm 0900 000 000. Gợi ý từ thegioiloasuboto.com: Số 33 liền kề 7, Tổng Cục 5, Tân Triều, Thanh Trì, Hà Nội · 0944.499.123 · thegioiloasuboto@gmail.com (chưa áp dụng, chờ bạn xác nhận). Sửa ở /admin → Cài đặt chung.</li>
+  <li><b>Logo chính thức</b> thegioisuboto (PNG/SVG nền trong).</li>
+  <li><b>Xoá các mục "Dữ liệu mẫu"</b>: 1 khuyến mãi, 1 galeri, 1 vinh danh, 1 sự kiện.</li>
+  <li><b>Commit và push lên GitHub</b> (bạn tự push), rồi deploy Hostinger theo README.</li>
+</ul>
+
+<h2>4. Deploy lên Hostinger (tóm tắt)</h2>
+<ol>
+  <li>Push code lên GitHub (repo riêng tư).</li>
+  <li>hPanel → Databases → tạo MySQL database + user.</li>
+  <li>hPanel → thêm website Node.js Web App → kết nối repo, nhánh <code>main</code>. Node 20/22 · Build <code>npm run build</code> · Start <code>npm start</code>.</li>
+  <li>Biến môi trường: <code>DATABASE_URL</code> (mysql://user:pass@localhost:3306/db) · <code>UPLOAD_DIR</code> (thư mục ngoài code) · <code>ADMIN_PASSWORD</code> · <code>SESSION_SECRET</code> · <code>DEALER_ACCESS_CODE</code> · (<code>HOST=0.0.0.0</code> nếu cần).</li>
+  <li>Lần truy cập đầu, website tự tạo bảng và nạp dữ liệu từ <code>seed/</code>. Vào /admin cập nhật thông tin.</li>
+</ol>
+
+<h2>5. Ghi chú kỹ thuật</h2>
+<ul>
+  <li>Mọi đọc/ghi dữ liệu qua <code>src/lib/server/store.ts</code> (bảng <code>tg_items</code>). Chuyển Supabase sau này: viết thêm backend Postgres cho 4 hàm trong file này.</li>
+  <li>Dữ liệu seed tạo lại bằng: <code>node scripts/scrape-mastertune.mjs ../mastertune</code> rồi <code>node scripts/build-seed.mjs ../mastertune</code>. Trên máy, xoá file trong <code>.data/collections/</code> để nạp lại.</li>
+  <li>Video hero: <code>public/video/&lt;slug&gt;-hero.mp4</code> (1080p) + <code>-hero.webp</code>; bản nhẹ cho trang sản phẩm: <code>-tvc.mp4</code>. Lệnh ffmpeg có trong README.</li>
+  <li>Kiểm tra trước khi đẩy: <code>npm run check</code> (0 lỗi) và <code>npm run build</code> (chạy được).</li>
+</ul>
+
+</body>
+</html>

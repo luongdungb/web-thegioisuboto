@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getEvents } from '../../lib/catalog';
+const events = await getEvents();
+const today = new Date().toISOString().slice(0, 10);
+const upcoming = events.filter((e) => e.date >= today);
+const past = events.filter((e) => e.date < today).reverse();
+const gcal = (e: (typeof events)[number]) => {
+  const d = e.date.replaceAll('-', '');
+  const t = (e.time || '09:00').replace(':', '') + '00';
+  const params = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates: `${d}T${t}/${d}T${t}`, details: e.description, location: e.place, ctz: 'Asia/Ho_Chi_Minh' });
+  return `https://calendar.google.com/calendar/render?${params}`;
+};
+const month = (d: string) => { const [y, m, day] = d.split('-'); return { day, label: `Tháng ${Number(m)}/${y}` }; };
+---
+<Base title="Lịch sự kiện" description="Workshop, giải đấu, ra mắt sản phẩm và các buổi nghe thử. Thêm vào lịch để không bỏ lỡ.">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Sự kiện</span></nav>
+      <h1>Lịch <span class="serif gold-text">sự kiện</span></h1>
+      <p class="lead">Workshop, giải đấu, ra mắt sản phẩm và buổi nghe thử. Thêm vào lịch điện thoại để được nhắc.</p>
+    </div>
+  </section>
+  <section class="wrap evs">
+    <h2>Sắp diễn ra</h2>
+    {upcoming.length ? (
+      <div class="list">
+        {upcoming.map((e) => { const m = month(e.date); return (
+          <article class="card ev">
+            <span class="date"><strong>{m.day}</strong><span>{m.label}</span></span>
+            <div class="body">
+              <div class="tags"><span class="chip">{e.type}</span>{e.sample && <span class="chip chip-sample">Dữ liệu mẫu</span>}</div>
+              <h3>{e.title}</h3>
+              <p class="muted"><Icon name="calendar" size={14} />{e.time || 'Cả ngày'} · <Icon name="pin" size={14} />{e.place}</p>
+              {e.description && <p class="desc">{e.description}</p>}
+              <div class="acts">
+                <a class="btn btn-ghost btn-sm" href={gcal(e)} target="_blank" rel="noopener"><Icon name="calendar" size={16} />Google Calendar</a>
+                <a class="btn btn-ghost btn-sm" href={`/su-kien/${e.id}.ics`}><Icon name="download" size={16} />Thêm vào lịch (.ics)</a>
+              </div>
+            </div>
+          </article>
+        ); })}
+      </div>
+    ) : <div class="empty"><strong>Chưa có sự kiện sắp tới</strong>Theo dõi trang để cập nhật lịch mới.</div>}
+    {past.length > 0 && (
+      <>
+        <h2 class="past-h">Đã diễn ra</h2>
+        <ul class="past">{past.map((e) => <li><span class="muted">{e.date.split('-').reverse().join('/')}</span><strong>{e.title}</strong><span class="muted">{e.place}</span></li>)}</ul>
+      </>
+    )}
+  </section>
+</Base>
+<style>
+  .evs { padding-block: 40px; }
+  h2 { font-size: 24px; margin-bottom: 18px; }
+  .list { display: grid; gap: 14px; }
+  .ev { display: grid; grid-template-columns: 96px 1fr; gap: 22px; padding: 22px; }
+  .date { display: grid; align-content: center; text-align: center; padding: 14px 0; border-radius: 14px; background: var(--gold-grad); color: var(--gold-ink); height: fit-content; }
+  .date strong { font-size: 36px; line-height: 1; }
+  .date span { font-size: 12px; font-weight: 600; }
+  .body { display: grid; gap: 8px; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  h3 { font-size: 21px; }
+  .body .muted { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; }
+  .body .muted :global(svg) { color: var(--gold); }
+  .desc { color: var(--text-2); font-size: 14.5px; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .past-h { margin-top: 48px; }
+  .past { list-style: none; padding: 0; margin: 0; }
+  .past li { display: grid; grid-template-columns: 110px 1fr auto; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  @media (max-width: 600px) { .ev { grid-template-columns: 1fr; } .date { width: 96px; } .past li { grid-template-columns: 1fr; gap: 2px; } }
+</style>

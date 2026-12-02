@@ -1,0 +1,88 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import type { Site, Brand } from '../lib/catalog';
+interface Props { site: Site; brands: Brand[] }
+const { site, brands } = Astro.props;
+const year = new Date().getFullYear();
+const cols = [
+  { title: 'Sản phẩm', links: [['Tất cả sản phẩm', '/san-pham'], ['Thương hiệu', '/thuong-hieu'], ['So sánh', '/so-sanh'], ['Bảo hành', '/bao-hanh']] },
+  { title: 'Công cụ', links: [['Ghép hệ thống', '/ghep-he-thong'], ['Combo loa', '/combo-loa'], ['Tìm hệ thống phù hợp', '/tim-he-thong'], ['Kiểm tra đại lý', '/dai-ly#kiem-tra']] },
+  { title: 'Khám phá', links: [['Galeri lắp đặt', '/showcase'], ['Vinh danh', '/vinh-danh'], ['Tin tức', '/tin-tuc'], ['Học viện', '/hoc-vien'], ['Sự kiện', '/su-kien']] },
+];
+---
+<footer class="site-footer">
+  <div class="cta wrap">
+    <div>
+      <p class="eyebrow">Tư vấn miễn phí</p>
+      <h2>Chưa biết chọn gì cho xe của bạn?</h2>
+      <p class="lead">Gửi dòng xe và nhu cầu nghe nhạc, chúng tôi gợi ý cấu hình và đại lý lắp đặt gần nhất.</p>
+    </div>
+    <div class="cta-btns">
+      <a class="btn btn-gold" href={site.zalo} target="_blank" rel="noopener"><Icon name="chat" />Nhắn Zalo</a>
+      <a class="btn btn-ghost" href="/tim-he-thong"><Icon name="target" />Tìm hệ thống phù hợp</a>
+    </div>
+  </div>
+
+  <div class="main wrap">
+    <div class="about">
+      <Logo />
+      <p>{site.description}</p>
+      <ul class="contact">
+        <li><Icon name="phone" size={16} /><a href={`tel:${site.hotlineTel}`}>{site.hotline}</a></li>
+        <li><Icon name="mail" size={16} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        {site.addresses.map((a) => <li><Icon name="pin" size={16} /><span><strong>{a.label}:</strong> {a.text}</span></li>)}
+      </ul>
+      <div class="social">
+        {site.facebook && <a href={site.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" size={18} /></a>}
+        {site.youtube && <a href={site.youtube} target="_blank" rel="noopener" aria-label="YouTube"><Icon name="youtube" size={18} /></a>}
+        {site.tiktok && <a href={site.tiktok} target="_blank" rel="noopener" aria-label="TikTok"><Icon name="tiktok" size={18} /></a>}
+      </div>
+    </div>
+    {cols.map((c) => (
+      <nav aria-label={c.title}>
+        <h3>{c.title}</h3>
+        <ul>{c.links.map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul>
+      </nav>
+    ))}
+  </div>
+
+  <div class="brands wrap" aria-label="Thương hiệu phân phối">
+    {brands.filter((b) => b.featured).map((b) => (
+      <a href={`/thuong-hieu/${b.slug}`}>{b.logo ? <img src={b.logo} alt={b.name} loading="lazy" /> : <span>{b.name}</span>}</a>
+    ))}
+  </div>
+
+  <div class="bottom wrap">
+    <span>© {year} {site.name}. Phân phối âm thanh xe hơi chính hãng.</span>
+    <a href="/admin">Quản trị</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--line); background: linear-gradient(180deg, var(--bg) 0%, #070605 100%); margin-top: clamp(40px, 6vw, 80px); }
+  .cta { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; padding-block: clamp(48px, 6vw, 80px); border-bottom: 1px solid var(--line); }
+  .cta h2 { font-size: clamp(26px, 3.4vw, 40px); margin: 12px 0; }
+  .cta-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .main { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px; padding-block: 56px; }
+  .about p { color: var(--muted); margin: 18px 0; max-width: 42ch; font-size: 14.5px; }
+  .contact { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 14px; color: var(--text-2); }
+  .contact li { display: flex; gap: 10px; align-items: flex-start; }
+  .contact :global(svg) { color: var(--gold); margin-top: 3px; }
+  .contact a:hover { color: var(--gold-3); }
+  .social { display: flex; gap: 8px; margin-top: 18px; }
+  .social a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text-2); transition: 0.2s; }
+  .social a:hover { color: var(--gold-ink); background: var(--gold); border-color: var(--gold); }
+  nav h3 { font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-bottom: 16px; }
+  nav ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  nav a { display: inline-block; padding: 6px 0; font-size: 14.5px; color: var(--text-2); transition: color 0.2s; }
+  nav a:hover { color: var(--gold-3); }
+  .brands { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px 40px; padding-block: 28px; border-top: 1px solid var(--line); }
+  .brands a { opacity: 0.55; transition: opacity 0.25s; }
+  .brands a:hover { opacity: 1; }
+  .brands img { height: 26px; width: auto; max-width: 130px; object-fit: contain; }
+  .bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 22px 32px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+  .bottom a:hover { color: var(--gold); }
+  @media (max-width: 900px) { .main { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .main { grid-template-columns: 1fr; } }
+</style>

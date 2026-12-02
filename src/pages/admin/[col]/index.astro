@@ -1,0 +1,130 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import Icon from '../../../components/Icon.astro';
+import { getColDef } from '../../../lib/server/admin-schema';
+import { list, get, put, type Doc } from '../../../lib/server/store';
+
+const def = getColDef(Astro.params.col!);
+if (!def) return Astro.rewrite('/404');
+if (def.singleton) return Astro.redirect(`/admin/${def.name}/${def.name}`);
+
+let flash = Astro.url.searchParams.get('ok') ? { ok: true, msg: Astro.url.searchParams.get('ok')! } : null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = String(form.get('id') ?? '');
+  const doc = await get<Doc>(def.name, id);
+  if (doc) {
+    if (form.get('action') === 'toggle') {
+      const field = String(form.get('field'));
+      if (def.columns.some((c) => c.name === field && c.type === 'bool')) {
+        await put(def.name, { ...doc, [field]: !doc[field] });
+        flash = { ok: true, msg: `Đã ${doc[field] ? 'tắt' : 'bật'} "${def.columns.find((c) => c.name === field)!.label}" cho ${doc[def.titleField]}` };
+      }
+    }
+    if (form.get('action') === 'price' && def.name === 'products') {
+      const n = Number(String(form.get('price') ?? '').replace(/[^\d]/g, ''));
+      await put(def.name, { ...doc, price: n > 0 ? n : null, showPrice: form.get('showPrice') === 'on' });
+      flash = { ok: true, msg: `Đã lưu giá cho ${doc.name}` };
+    }
+  }
+}
+
+const docs = await list<Doc>(def.name);
+const q = (s: unknown) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const fmt = (n: unknown) => (typeof n === 'number' && n > 0 ? n.toLocaleString('vi-VN') + ' ₫' : '—');
+const firstImage = (v: unknown) => (Array.isArray(v) ? String(v[0] ?? '') : String(v ?? ''));
+const isProducts = def.name === 'products';
+---
+<Admin title={def.label}>
+  <div class="a-head">
+    <div><h1>{def.label}</h1><p class="muted">{docs.length} {def.singular}</p></div>
+    <div class="tools">
+      <label class="sr-only" for="a-q">Tìm</label>
+      <input id="a-q" class="input" type="search" placeholder={`Tìm ${def.singular}…`} data-q />
+      <a href={`/admin/${def.name}/moi`} class="btn btn-gold btn-sm"><Icon name="plus" size={16} />Thêm {def.singular}</a>
+    </div>
+  </div>
+  {flash && <p class:list={['flash', flash.ok ? 'ok' : 'err']} role="status">{flash.msg}</p>}
+  {isProducts && <p class="notice tip">Nhập giá rồi tick "Hiện" và bấm Lưu ngay trên từng dòng. Sản phẩm không có giá hoặc không tick sẽ hiện "Liên hệ báo giá".</p>}
+
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr>
+        {def.columns.map((c) => <th scope="col" class={c.type ?? ''}>{c.label}</th>)}
+        <th scope="col" class="act"><span class="sr-only">Thao tác</span></th>
+      </tr></thead>
+      <tbody>
+        {docs.map((d) => (
+          <tr data-row={q(def.columns.map((c) => d[c.name]).join(' ') + ' ' + d.id)}>
+            {def.columns.map((c) => {
+              if (isProducts && c.name === 'price') return (
+                <td class="money" colspan="2">
+                  <form method="post" class="pform">
+                    <input type="hidden" name="action" value="price" /><input type="hidden" name="id" value={d.id} />
+                    <label class="sr-only" for={`p-${d.id}`}>Giá {String(d.name)}</label>
+                    <input id={`p-${d.id}`} name="price" class="input pin" inputmode="numeric" value={d.price ? String(d.price) : ''} placeholder="Liên hệ" />
+                    <label class="chk"><input type="checkbox" name="showPrice" checked={Boolean(d.showPrice)} />Hiện</label>
+                    <button class="btn btn-ghost btn-sm" type="submit">Lưu</button>
+                  </form>
+                </td>
+              );
+              if (isProducts && c.name === 'showPrice') return null;
+              if (c.type === 'image') { const src = firstImage(d[c.name]); return <td class="image">{src && <img src={src} alt="" loading="lazy" />}</td>; }
+              if (c.type === 'bool') return (
+                <td class="bool">
+                  <form method="post"><input type="hidden" name="action" value="toggle" /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="field" value={c.name} />
+                    <button type="submit" class:list={['sw', { on: Boolean(d[c.name]) }]} aria-pressed={Boolean(d[c.name]) ? 'true' : 'false'} aria-label={`${c.label}: ${d[c.name] ? 'bật' : 'tắt'}`}><span /></button>
+                  </form>
+                </td>
+              );
+              if (c.type === 'money') return <td class="money">{fmt(d[c.name])}</td>;
+              if (c.type === 'date') return <td>{String(d[c.name] ?? '').split('-').reverse().join('/')}</td>;
+              return <td>{c.name === def.titleField ? <a href={`/admin/${def.name}/${encodeURIComponent(d.id)}`} class="ttl">{String(d[c.name] ?? '')}{d.sample ? <span class="chip chip-sample">mẫu</span> : null}</a> : String(d[c.name] ?? '')}</td>;
+            })}
+            <td class="act">
+              <a href={`/admin/${def.name}/${encodeURIComponent(d.id)}`} class="icon" aria-label={`Sửa ${String(d[def.titleField] ?? d.id)}`}><Icon name="edit" size={16} /></a>
+              {def.publicUrl && <a href={def.publicUrl(d)} target="_blank" rel="noopener" class="icon" aria-label="Xem trên website"><Icon name="eye" size={16} /></a>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {docs.length === 0 && <div class="empty"><strong>Chưa có {def.singular} nào</strong><a href={`/admin/${def.name}/moi`} class="btn btn-gold btn-sm" style="margin-top:12px">Thêm {def.singular}</a></div>}
+  </div>
+</Admin>
+
+<style>
+  .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .tools .input { width: 260px; min-height: 40px; }
+  .tip { margin-bottom: 14px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tbl th, .tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .tbl th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 600; background: var(--surface); position: sticky; top: 0; z-index: 1; }
+  .tbl tr:hover td { background: rgba(255, 255, 255, 0.015); }
+  .tbl tr[hidden] { display: none; }
+  .image { width: 56px; }
+  .image img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #efe8da; padding: 2px; }
+  .ttl { font-weight: 600; display: inline-flex; gap: 8px; align-items: center; }
+  .ttl:hover { color: var(--gold-3); }
+  .money { white-space: nowrap; }
+  .pform { display: flex; gap: 8px; align-items: center; }
+  .pin { width: 140px; min-height: 36px; padding: 6px 10px; }
+  .chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--text-2); white-space: nowrap; }
+  .chk input { width: 18px; height: 18px; accent-color: var(--gold); }
+  .bool { width: 90px; }
+  .sw { width: 44px; height: 26px; border-radius: 99px; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.06); padding: 2px; display: flex; transition: 0.2s; }
+  .sw span { width: 20px; height: 20px; border-radius: 99px; background: var(--muted); transition: 0.2s var(--ease); }
+  .sw.on { background: rgba(217, 178, 106, 0.3); border-color: var(--gold); }
+  .sw.on span { transform: translateX(18px); background: var(--gold-3); }
+  .act { width: 90px; white-space: nowrap; text-align: right; }
+  .icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; color: var(--text-2); }
+  .icon:hover { color: var(--gold-3); background: rgba(255, 255, 255, 0.05); }
+</style>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-q]')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
+  input.addEventListener('input', () => { const w = norm(input.value).split(/\s+/).filter(Boolean); rows.forEach((r) => (r.hidden = !w.every((x) => r.dataset.row!.includes(x)))); });
+</script>

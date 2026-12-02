@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, getSite, renderBody, fmtDate, POST_TYPES } from '../../lib/catalog';
+const [posts, site] = await Promise.all([getPosts(), getSite()]);
+const post = posts.find((p) => p.slug === Astro.params.slug);
+if (!post) return Astro.rewrite('/404');
+const back = post.type === 'academy' ? { href: '/hoc-vien', label: 'Học viện' } : { href: '/tin-tuc', label: 'Tin tức' };
+const more = posts.filter((p) => p.slug !== post.slug && (p.type === 'academy') === (post.type === 'academy')).slice(0, 3);
+---
+<Base title={post.title} description={post.excerpt} image={post.cover}>
+  <article class="article">
+    <header class="wrap head">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href={back.href}>{back.label}</a></nav>
+      <div class="meta"><span class="chip">{POST_TYPES[post.type]}</span>{post.sample && <span class="chip chip-sample">Bài mẫu</span>}<span class="muted">{fmtDate(post.date)}</span>{post.until && <span class="muted">· Đến {fmtDate(post.until)}</span>}</div>
+      <h1>{post.title}</h1>
+      <p class="lead">{post.excerpt}</p>
+    </header>
+    {post.cover && <div class="wrap"><img class="cover" src={post.cover} alt="" /></div>}
+    <div class="wrap body">
+      <div class="prose" set:html={renderBody(post.body)} />
+      <aside class="side">
+        <div class="card cta">
+          <p class="eyebrow">Cần tư vấn?</p>
+          <p>Gửi dòng xe và nhu cầu, kỹ thuật viên gợi ý cấu hình phù hợp.</p>
+          <a href={site.zalo} target="_blank" rel="noopener" class="btn btn-gold btn-sm"><Icon name="chat" size={16} />Nhắn Zalo</a>
+          <a href="/tim-he-thong" class="btn btn-ghost btn-sm"><Icon name="target" size={16} />Tìm hệ thống phù hợp</a>
+        </div>
+      </aside>
+    </div>
+    {more.length > 0 && (
+      <div class="wrap more">
+        <h2>Đọc tiếp</h2>
+        <ul>{more.map((p) => <li><a href={`/bai-viet/${p.slug}`}><span class="muted">{fmtDate(p.date)}</span><strong>{p.title}</strong></a></li>)}</ul>
+      </div>
+    )}
+  </article>
+</Base>
+<style>
+  .article { padding-top: calc(var(--header-h) + 40px); }
+  .head { max-width: 900px; }
+  .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 22px; font-size: 13.5px; }
+  h1 { font-size: clamp(30px, 4.6vw, 54px); margin-top: 16px; }
+  .head .lead { margin-top: 16px; }
+  .cover { width: 100%; max-height: 560px; object-fit: cover; border-radius: var(--r-lg); margin-top: 36px; border: 1px solid var(--line); }
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; margin-top: 48px; align-items: start; }
+  .side { position: sticky; top: calc(var(--header-h) + 20px); }
+  .cta { padding: 22px; display: grid; gap: 12px; }
+  .cta p:not(.eyebrow) { font-size: 14.5px; color: var(--text-2); }
+  .more { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .more h2 { font-size: 22px; margin-bottom: 14px; }
+  .more ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+  .more a { display: grid; gap: 4px; padding: 16px; border-radius: var(--r); border: 1px solid var(--line); font-size: 13px; }
+  .more a:hover { border-color: var(--line-strong); }
+  .more strong { font-size: 16px; }
+  @media (max-width: 900px) { .body { grid-template-columns: minmax(0, 1fr); } .side { position: static; } }
+</style>

@@ -1,0 +1,41 @@
+[
+ {
+  "id": "site",
+  "name": "thegioisuboto",
+  "tagline": "Thế giới âm thanh xe hơi chính hãng",
+  "description": "Chuyên sub điện, sub hơi và amply ô tô chính hãng từ các thương hiệu âm thanh xe hơi hàng đầu thế giới.",
+  "hotline": "0815 273 355",
+  "hotlineTel": "0815273355",
+  "zalo": "https://zalo.me/0815273355",
+  "email": "lienhe@thegioisuboto.vn",
+  "facebook": "",
+  "youtube": "",
+  "tiktok": "",
+  "addresses": [
+   {
+    "label": "Showroom",
+    "text": "Cập nhật địa chỉ trong trang quản trị"
+   }
+  ],
+  "priceMode": "partner",
+  "priceNote": "Giá bán lẻ đề xuất, chưa gồm công lắp đặt.",
+  "stats": [
+   {
+    "value": "8",
+    "label": "thương hiệu"
+   },
+   {
+    "value": "104",
+    "label": "sản phẩm"
+   },
+   {
+    "value": "102",
+    "label": "đại lý"
+   },
+   {
+    "value": "29",
+    "label": "tỉnh thành"
+   }
+  ]
+ }
+]

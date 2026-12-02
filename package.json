@@ -1,0 +1,27 @@
+{
+  "name": "thegioisuboto-web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.14",
+    "@fontsource/be-vietnam-pro": "^5.2.5",
+    "@fontsource/cormorant-garamond": "^5.2.5",
+    "astro": "^7.4.13",
+    "mysql2": "^3.14.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

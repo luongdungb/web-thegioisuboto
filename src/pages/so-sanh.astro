@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ComparePicker from '../components/ComparePicker.astro';
+import { getCategories, categoryTree } from '../lib/catalog';
+const groups = categoryTree(await getCategories());
+---
+<Base title="So sánh sản phẩm" description="So sánh thông số kỹ thuật tối đa 3 thiết bị âm thanh xe hơi chính hãng, đặt cạnh nhau.">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>So sánh</span></nav>
+      <h1>So sánh <span class="serif gold-text">song song</span></h1>
+      <p class="lead">Tối đa 3 sản phẩm cùng loại, thông số đặt cạnh nhau. Ô được tô sáng là chỗ các sản phẩm khác nhau.</p>
+    </div>
+  </section>
+
+  <section class="wrap cmp" aria-label="Bảng so sánh">
+    <div class="empty-box" data-empty hidden>
+      <span class="ic"><Icon name="compare" size={26} /></span>
+      <strong>Chưa có sản phẩm nào để so sánh</strong>
+      <p class="muted">Chọn loại thiết bị, rồi chọn tối đa 3 sản phẩm:</p>
+      <div class="cats">
+        {groups.map((g) => <button type="button" class="cat" data-pick={g.slug} data-label={g.label}>{g.label}</button>)}
+      </div>
+    </div>
+
+    <div class="table-wrap" data-wrap hidden><table data-table></table></div>
+    <div class="more" data-more hidden>
+      <button type="button" class="btn btn-ghost" data-add-more><Icon name="plus" size={18} /><span data-add-label>Thêm sản phẩm để so sánh</span></button>
+      <button type="button" class="btn btn-ghost btn-sm" data-clear><Icon name="trash" size={16} />Xoá hết</button>
+    </div>
+    <p class="hint" data-hint role="status"></p>
+  </section>
+  <ComparePicker />
+</Base>
+
+<style>
+  .cmp { padding-block: 36px 40px; min-height: 50vh; }
+  .empty-box { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 48px 24px; border: 1px dashed var(--line-strong); border-radius: var(--r-lg); }
+  .empty-box .ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: var(--gold-3); background: rgba(217, 178, 106, 0.1); border: 1px solid var(--line-strong); }
+  .empty-box strong { font-size: 19px; }
+  .cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+  .cat { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 14.5px; font-weight: 500; transition: 0.2s; }
+  .cat:hover { border-color: var(--gold); color: var(--gold-3); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); }
+  .more { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .hint { margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+  .empty-box[hidden], .more[hidden], .table-wrap[hidden] { display: none; }
+</style>
+
+<style is:global>
+  .cmp table { width: 100%; min-width: 680px; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+  .cmp th, .cmp td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .cmp thead th { border-bottom: 1px solid var(--line-strong); padding-block: 18px; }
+  .cmp tbody th { color: var(--muted); font-weight: 500; width: 20%; }
+  .cmp td { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); }
+  .cmp td.diff { background: rgba(217, 178, 106, 0.08); color: var(--gold-3); }
+  .cmp tr:last-child th, .cmp tr:last-child td { border-bottom: 0; }
+  .cmp .col { display: grid; gap: 8px; }
+  .cmp .col .img { aspect-ratio: 1; max-width: 220px; border-radius: 14px; display: grid; place-items: center; padding: 14px; background: radial-gradient(circle at 50% 40%, #fbf7ef, #ddd3c0); }
+  .cmp .col img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  .cmp .col .img:has(img.is-photo) { padding: 0; overflow: hidden; }
+  .cmp .col .br { font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .cmp .col a.nm { font-weight: 600; font-size: 15.5px; line-height: 1.3; }
+  .cmp .col a.nm:hover { color: var(--gold-3); }
+  .cmp .col .pr { font-weight: 700; color: var(--gold-3); }
+  .cmp .col .pr.c { font-weight: 500; color: var(--muted); font-size: 13px; }
+  .cmp .col .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cmp .col button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font-size: 12.5px; font-weight: 600; }
+  .cmp .col button:hover { border-color: var(--gold); color: var(--gold-3); }
+  .cmp .col button.primary { background: var(--gold-grad); border-color: transparent; color: var(--gold-ink); }
+  .cmp .col button.done { background: rgba(108, 197, 150, 0.14); border-color: rgba(108, 197, 150, 0.4); color: var(--ok); }
+
+  /* Điện thoại: cột tên thông số hẹp và đứng yên, thấy được 2 sản phẩm cạnh nhau, vuốt ngang xem thêm */
+  @media (max-width: 640px) {
+    .cmp table { min-width: 0; width: auto; table-layout: auto; font-size: 13px; }
+    .cmp th, .cmp td { padding: 10px; }
+    .cmp thead th { padding-block: 12px; }
+    .cmp tr > th:first-child { position: sticky; left: 0; z-index: 1; width: 92px; min-width: 92px; max-width: 92px; background: var(--bg-2); box-shadow: 1px 0 0 var(--line); font-size: 12px; }
+    .cmp td, .cmp thead th:not(:first-child) { width: 136px; min-width: 136px; max-width: 136px; }
+    .cmp .col { gap: 6px; }
+    .cmp .col .img { padding: 8px; border-radius: 10px; }
+    .cmp .col a.nm { font-size: 13.5px; }
+    .cmp .col button { min-height: 34px; padding: 0 10px; font-size: 12px; }
+  }
+</style>
+
+<script>
+  import { getCompare, setCompare, addToConfig, openComparePicker } from '../scripts/config-store';
+  import { loadCatalog, escapeHtml as esc, vnd, type CP } from '../scripts/catalog-client';
+
+  const table = document.querySelector<HTMLTableElement>('[data-table]')!;
+  const wrap = document.querySelector<HTMLElement>('[data-wrap]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const hint = document.querySelector<HTMLElement>('[data-hint]')!;
+  const more = document.querySelector<HTMLElement>('[data-more]')!;
+  let first = { g: '', gl: '' };
+
+  empty.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]');
+    if (b) openComparePicker(b.dataset.pick!, b.dataset.label!);
+  });
+  more.querySelector('[data-add-more]')!.addEventListener('click', () => openComparePicker(first.g, first.gl));
+  more.querySelector('[data-clear]')!.addEventListener('click', () => setCompare([]));
+
+  // gộp tên thông số viết khác nhau ("Công suất RMS" / "công suất rms")
+  const norm = (k: string) => k.toLowerCase().replace(/\s+/g, ' ').replace(/[:.]$/, '').trim();
+
+  async function render() {
+    const c = await loadCatalog();
+    const by = new Map(c.products.map((p) => [p.s, p]));
+    const items = getCompare().map((s) => by.get(s)).filter((p): p is CP => Boolean(p));
+    empty.hidden = items.length > 0;
+    wrap.hidden = items.length === 0;
+    more.hidden = items.length === 0;
+    if (!items.length) { hint.textContent = ''; return; }
+    first = { g: items[0].g, gl: items[0].gl };
+    more.querySelector('[data-add-label]')!.textContent = items.length < 3 ? `Thêm ${items[0].gl.toLowerCase()} để so sánh` : 'Đổi sản phẩm so sánh';
+
+    // hợp tất cả tên thông số, theo thứ tự xuất hiện
+    const keys: string[] = [];
+    const label = new Map<string, string>();
+    for (const p of items) for (const s of p.sp) { const n = norm(s.k); if (!label.has(n)) { label.set(n, s.k); keys.push(n); } }
+    const val = (p: CP, n: string) => p.sp.find((s) => norm(s.k) === n)?.v || '—';
+
+    const head = items.map((p) => `<th scope="col"><div class="col">
+      <a class="img" href="/san-pham/${p.s}"><img src="${p.i}" alt="" width="220" height="220"></a>
+      <span class="br">${esc(p.bn)}</span>
+      <a class="nm" href="/san-pham/${p.s}">${esc(p.n)}</a>
+      <span class="pr ${p.pr ? '' : 'c'}">${p.pr ? vnd(p.pr) : 'Liên hệ báo giá'}</span>
+      <div class="acts"><button type="button" class="primary" data-cfg="${p.s}">Thêm vào hệ thống</button><button type="button" data-rm="${p.s}">Bỏ</button></div>
+    </div></th>`).join('');
+    const row = (title: string, cells: string[]) => {
+      const differ = items.length > 1 && new Set(cells.map((x) => x.toLowerCase().replace(/\s+/g, ''))).size > 1;
+      return `<tr><th scope="row">${esc(title)}</th>${cells.map((x) => `<td class="${differ ? 'diff' : ''}">${esc(x)}</td>`).join('')}</tr>`;
+    };
+    const rows = [
+      row('Danh mục', items.map((p) => p.cl)),
+      row('Tình trạng', items.map((p) => p.st || '—')),
+      ...keys.map((n) => row(label.get(n)!, items.map((p) => val(p, n)))),
+      row('Vị trí lắp', items.map((p) => p.ins || '—')),
+      row('Bảo hành', items.map((p) => p.w || 'Chính hãng')),
+    ].join('');
+    // cột trống cho chỗ còn lại, để bảng luôn chia đều 3 cột
+    const spare = Array.from({ length: 3 - items.length }, () => '<th scope="col"></th>').join('');
+    const spareTd = '<td></td>'.repeat(3 - items.length);
+    table.innerHTML = `<thead><tr><th scope="col"><span class="sr-only">Thông số</span></th>${head}${spare}</tr></thead>
+      <tbody>${rows.replaceAll('</tr>', `${spareTd}</tr>`)}</tbody>`;
+
+    const groups = new Set(items.map((p) => p.g));
+    hint.textContent = groups.size > 1
+      ? 'Các sản phẩm khác loại nên nhiều thông số không đặt cạnh nhau được. So sánh cùng loại sẽ rõ hơn.'
+      : items.length < 3 ? `Có thể thêm ${3 - items.length} sản phẩm nữa. Ô tô sáng là thông số khác nhau.` : 'Ô tô sáng là thông số khác nhau.';
+  }
+
+  table.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const rm = t.closest<HTMLElement>('[data-rm]')?.dataset.rm;
+    const cfg = t.closest<HTMLButtonElement>('[data-cfg]');
+    if (rm) setCompare(getCompare().filter((s) => s !== rm));
+    if (cfg) { addToConfig(cfg.dataset.cfg!); cfg.textContent = 'Đã thêm'; cfg.classList.replace('primary', 'done'); }
+  });
+  // chỉ vẽ lại khi danh sách so sánh đổi (thêm vào hệ thống thì giữ nguyên nút "Đã thêm")
+  let last = JSON.stringify(getCompare());
+  addEventListener('tgsb:store', () => { const now = JSON.stringify(getCompare()); if (now !== last) { last = now; render(); } });
+  render().catch(() => { hint.textContent = 'Không tải được dữ liệu. Hãy tải lại trang.'; });
+</script>

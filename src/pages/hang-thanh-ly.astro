@@ -1,0 +1,30 @@
+---
+// Hàng thanh lý: sản phẩm gắn nhãn "Thanh lý" trong trang quản trị (Sản phẩm → Nhãn).
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import { getSite, getProducts, getBrands } from '../lib/catalog';
+const [site, products, brands] = await Promise.all([getSite(), getProducts(), getBrands()]);
+const brandName = new Map(brands.map((b) => [b.slug, b.name]));
+const items = products.filter((p) => p.tags.includes('thanh-ly'));
+---
+<Base title="Hàng thanh lý" description="Sản phẩm âm thanh xe hơi chính hãng thanh lý, số lượng có hạn.">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Hàng thanh lý</span></nav>
+      <h1>Hàng <span class="serif gold-text">thanh lý</span></h1>
+      <p class="lead">Hàng trưng bày, hàng mẫu và sản phẩm chính hãng giá tốt — số lượng có hạn, vẫn được bảo hành.</p>
+    </div>
+  </section>
+  <section class="wrap" style="padding-block:40px">
+    {items.length ? (
+      <div class="grid grid-4">{items.map((p) => <ProductCard p={p} site={site} brandName={brandName.get(p.brand)} />)}</div>
+    ) : (
+      <div class="empty">
+        <strong>Hiện chưa có hàng thanh lý</strong>
+        Nhắn Zalo để được báo khi có hàng mới.
+        <div style="margin-top:16px"><a class="btn btn-gold btn-sm" href={site.zalo} target="_blank" rel="noopener"><Icon name="chat" size={16} />Nhắn Zalo</a></div>
+      </div>
+    )}
+  </section>
+</Base>

@@ -1,0 +1,189 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getDealers, getSite } from '../../lib/catalog';
+const [dealers, site] = await Promise.all([getDealers(), getSite()]);
+const provinces = [...dealers.reduce((m, d) => m.set(d.province, (m.get(d.province) ?? 0) + 1), new Map<string, number>())]
+  .sort((a, b) => a[0].localeCompare(b[0], 'vi'));
+const regions = [...new Set(dealers.map((d) => d.region).filter(Boolean))];
+const tel = (p: string) => p.replace(/[^\d+]/g, '');
+const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+const digits = (s: string) => s.replace(/\D/g, '');
+const mapUrl = (d: { name: string; address: string; mapUrl?: string }) => d.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.name}, ${d.address}`)}`;
+
+// Kiểm tra đại lý (?q=): khớp theo tên hoặc số điện thoại
+const q = (Astro.url.searchParams.get('q') ?? '').trim();
+const fq = fold(q);
+const dq = digits(q);
+const matches = q
+  ? dealers.filter((d) => (fq.length >= 3 && fold(d.name).includes(fq)) || (dq.length >= 6 && digits(d.phone).includes(dq)))
+  : [];
+---
+<Base title="Đại lý chính hãng" description={`${dealers.length} đại lý chính hãng tại ${provinces.length} tỉnh thành. Tìm đại lý gần bạn và kiểm tra cửa hàng có phải đại lý chính hãng.`}>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Đại lý</span></nav>
+      <h1>Đại lý <span class="serif gold-text">chính hãng</span></h1>
+      <p class="lead">{dealers.length} đại lý tại {provinces.length} tỉnh thành. Mua và lắp tại đại lý chính hãng để được bảo hành đầy đủ.</p>
+    </div>
+  </section>
+
+  <section class="wrap verify-sec" id="kiem-tra">
+    <form class="card verify" method="get" action="/dai-ly#kiem-tra" role="search">
+      <span class="v-ic"><Icon name="shield" size={28} /></span>
+      <div>
+        <h2>Kiểm tra đại lý chính hãng</h2>
+        <p class="muted">Được một cửa hàng mời mua sản phẩm? Nhập tên cửa hàng (ít nhất 3 ký tự) hoặc số điện thoại (ít nhất 6 số).</p>
+      </div>
+      <label class="sr-only" for="v-q">Tên hoặc số điện thoại cửa hàng</label>
+      <input id="v-q" class="input" name="q" value={q} placeholder="Ví dụ: Otopro, 0916908118" required minlength="3" />
+      <button class="btn btn-gold" type="submit">Kiểm tra</button>
+    </form>
+    {q && (
+      <div class:list={['result', matches.length ? 'ok' : 'no']} role="status">
+        {matches.length ? (
+          <>
+            <p class="r-title"><Icon name="check" size={20} />Có {matches.length} đại lý chính hãng khớp với "{q}"</p>
+            <ul>{matches.slice(0, 6).map((d) => <li><strong>{d.name}</strong><span>{d.address} · {d.phone}</span></li>)}</ul>
+          </>
+        ) : (
+          <>
+            <p class="r-title"><Icon name="close" size={20} />Không tìm thấy đại lý chính hãng khớp với "{q}"</p>
+            <p>Cửa hàng có thể chưa nằm trong hệ thống hoặc bạn nhập khác tên đăng ký. Gọi <a href={`tel:${site.hotlineTel}`}>{site.hotline}</a> để xác minh trước khi mua.</p>
+          </>
+        )}
+      </div>
+    )}
+  </section>
+
+  <section class="wrap finder" data-finder>
+    <form class="filters" onsubmit="return false">
+      <div class="chips" role="radiogroup" aria-label="Khu vực">
+        <label><input type="radio" name="vung" value="" checked /><span>Toàn quốc</span></label>
+        {regions.map((r) => <label><input type="radio" name="vung" value={r} /><span>{r}</span></label>)}
+      </div>
+      <div class="row">
+        <label class="sr-only" for="d-p">Tỉnh, thành phố</label>
+        <select id="d-p" name="tinh" class="select">
+          <option value="">Mọi tỉnh thành</option>
+          {provinces.map(([p, n]) => <option value={p}>{p} ({n})</option>)}
+        </select>
+        <div class="search"><Icon name="search" size={18} /><label class="sr-only" for="d-q">Tìm theo tên, quận, đường</label><input id="d-q" class="input" type="search" name="q" placeholder="Tìm theo tên, quận, đường…" autocomplete="off" /></div>
+        <p class="count" aria-live="polite" data-count>{dealers.length} đại lý</p>
+      </div>
+    </form>
+
+    <ul class="list">
+      {dealers.map((d) => (
+        <li class="card dealer" data-region={d.region} data-province={d.province} data-text={fold(`${d.name} ${d.address} ${d.phone}`)}>
+          <div class="top"><span class="chip">{d.province}</span>{d.verified && <span class="ver"><Icon name="shield" size={14} />Chính hãng</span>}</div>
+          <h3>{d.name}</h3>
+          <p class="addr muted"><Icon name="pin" size={14} />{d.address}</p>
+          <div class="acts">
+            <a class="btn btn-gold btn-sm" href={`tel:${tel(d.phone)}`}><Icon name="phone" size={14} />{d.phone}</a>
+            <a class="btn btn-ghost btn-sm" href={mapUrl(d)} target="_blank" rel="noopener">Chỉ đường</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="more-row" data-more-row hidden><button type="button" class="btn btn-ghost" data-more>Xem thêm đại lý</button></div>
+    <p class="empty" data-empty hidden><strong>Chưa có đại lý khớp</strong>Gọi <a href={`tel:${site.hotlineTel}`}>{site.hotline}</a> để được giới thiệu đại lý gần nhất.</p>
+
+    <div class="card partner">
+      <Icon name="key" size={22} />
+      <div><strong>Bạn là đại lý?</strong><p class="muted">Đăng nhập bằng mã truy cập để xem giá đại lý, tồn kho và tài liệu bán hàng.</p></div>
+      <a class="btn btn-ghost" href="/dai-ly/khu-vuc-rieng">Vào khu đại lý</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .verify-sec { padding-top: 36px; scroll-margin-top: calc(var(--header-h) + 20px); }
+  .verify { display: grid; grid-template-columns: auto 1fr minmax(220px, 300px) auto; gap: 18px; align-items: center; padding: 22px; background: radial-gradient(80% 120% at 0% 0%, rgba(217, 178, 106, 0.1), transparent 60%), var(--surface); }
+  .v-ic { color: var(--gold); }
+  .verify h2 { font-size: 19px; }
+  .verify .muted { font-size: 13.5px; margin-top: 2px; }
+  .result { margin-top: 14px; padding: 18px 20px; border-radius: var(--r); border: 1px solid; }
+  .result.ok { border-color: rgba(108, 197, 150, 0.4); background: rgba(108, 197, 150, 0.07); }
+  .result.no { border-color: rgba(239, 107, 97, 0.4); background: rgba(239, 107, 97, 0.07); }
+  .r-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .ok .r-title { color: var(--ok); }
+  .no .r-title { color: var(--danger); }
+  .result ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: 14px; }
+  .result li { display: grid; }
+  .result li span { color: var(--text-2); }
+  .result p:not(.r-title) { margin-top: 8px; font-size: 14px; color: var(--text-2); }
+  .result a { color: var(--gold-3); text-decoration: underline; }
+
+  .finder { padding-block: 32px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .chips span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text-2); font-size: 14px; cursor: pointer; }
+  .chips input:checked + span { background: var(--gold-grad); color: var(--gold-ink); border-color: transparent; font-weight: 600; }
+  .chips input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .row { display: grid; grid-template-columns: 260px 1fr auto; gap: 12px; align-items: center; margin-top: 14px; }
+  .search { position: relative; }
+  .search :global(svg) { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--gold); }
+  .search .input { padding-left: 42px; }
+  .count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .list { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+  .dealer { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .dealer[hidden], .dealer.over { display: none; }
+  .more-row { display: flex; justify-content: center; margin-top: 20px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ver { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ok); }
+  .dealer h3 { font-size: 17px; }
+  .addr { display: flex; gap: 6px; font-size: 14px; }
+  .addr :global(svg) { flex: none; margin-top: 4px; color: var(--gold); }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+  .partner { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; padding: 22px; margin-top: 32px; }
+  .partner > :global(svg) { color: var(--gold); }
+  .partner .muted { font-size: 14px; }
+  .empty a { color: var(--gold-3); }
+  @media (max-width: 860px) {
+    .verify { grid-template-columns: auto 1fr; }
+    .verify .input, .verify .btn { grid-column: 1 / -1; }
+    .row { grid-template-columns: 1fr; }
+    .partner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .list { gap: 10px; margin-top: 16px; }
+    .dealer { padding: 14px 16px; gap: 6px; border-radius: var(--r); }
+    .dealer h3 { font-size: 15.5px; }
+    .addr { font-size: 13px; }
+    .acts .btn { flex: 1 1 auto; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-finder]')!;
+  const form = root.querySelector('form')!;
+  const items = [...root.querySelectorAll<HTMLElement>('.dealer')];
+  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').trim();
+  // Hiện dần theo trang để danh sách không quá dài
+  const STEP = 12;
+  let limit = STEP;
+  const moreRow = root.querySelector<HTMLElement>('[data-more-row]')!;
+  const moreBtn = root.querySelector<HTMLButtonElement>('[data-more]')!;
+  const apply = (reset = true) => {
+    if (reset) limit = STEP;
+    const f = new FormData(form);
+    const vung = String(f.get('vung') ?? ''), tinh = String(f.get('tinh') ?? ''), q = fold(String(f.get('q') ?? ''));
+    let n = 0;
+    for (const el of items) {
+      const ok = (!vung || el.dataset.region === vung) && (!tinh || el.dataset.province === tinh) && (!q || el.dataset.text!.includes(q));
+      el.hidden = !ok;
+      if (ok) n++;
+      el.classList.toggle('over', ok && n > limit);
+    }
+    const rest = n - limit;
+    moreRow.hidden = rest <= 0;
+    moreBtn.textContent = `Xem thêm ${Math.min(rest, STEP * 2)} đại lý (còn ${rest})`;
+    root.querySelector('[data-count]')!.textContent = `${n} đại lý`;
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+  };
+  form.addEventListener('input', () => apply());
+  form.addEventListener('change', () => apply());
+  moreBtn.addEventListener('click', () => { limit += STEP * 2; apply(false); });
+  apply();
+</script>

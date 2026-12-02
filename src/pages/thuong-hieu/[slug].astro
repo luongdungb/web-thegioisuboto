@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getSite, getBrands, getProducts, getCategories } from '../../lib/catalog';
+const [site, brands, products, categories] = await Promise.all([getSite(), getBrands(), getProducts(), getCategories()]);
+const brand = brands.find((b) => b.slug === Astro.params.slug);
+if (!brand) return Astro.rewrite('/404');
+const items = products.filter((p) => p.brand === brand.slug);
+const groups = categories.map((c) => ({ ...c, items: items.filter((p) => p.category === c.slug) })).filter((g) => g.items.length);
+---
+<Base title={brand.name} description={`${brand.name}${brand.origin ? ` (${brand.origin})` : ''} chính hãng: ${items.length} sản phẩm. ${brand.story}`}>
+  <section class="page-hero">
+    <div class="wrap bh">
+      <div>
+        <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href="/thuong-hieu">Thương hiệu</a><span aria-hidden="true">/</span><span>{brand.name}</span></nav>
+        <h1>{brand.name} {brand.origin && <span class="serif gold-text">· {brand.origin}</span>}</h1>
+        {brand.story && <p class="lead">{brand.story}</p>}
+        <p class="muted" style="margin-top:10px">{items.length} sản phẩm chính hãng</p>
+      </div>
+      {brand.logo && <img class="blogo" src={brand.logo} alt="" />}
+    </div>
+  </section>
+  <section class="wrap groups">
+    {groups.map((g) => (
+      <div class="group">
+        <h2>{g.label} <span class="muted">({g.items.length})</span></h2>
+        <div class="grid grid-4">{g.items.map((p) => <ProductCard p={p} site={site} />)}</div>
+      </div>
+    ))}
+  </section>
+</Base>
+<style>
+  .bh { display: flex; justify-content: space-between; align-items: center; gap: 32px; }
+  .blogo { max-height: 90px; max-width: 260px; width: auto; object-fit: contain; opacity: 0.9; position: relative; }
+  .groups { padding-block: 40px; display: grid; gap: 56px; }
+  .group h2 { font-size: 24px; margin-bottom: 20px; }
+  @media (max-width: 700px) { .blogo { display: none; } }
+</style>

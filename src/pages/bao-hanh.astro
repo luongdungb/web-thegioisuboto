@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { list } from '../lib/server/store';
+import { getSite, fmtDate } from '../lib/catalog';
+import { tooManyAttempts, clientIp } from '../lib/server/auth';
+
+type W = { id: string; serial: string; product: string; dealer: string; activated: string; expires: string };
+const site = await getSite();
+const serial = (Astro.url.searchParams.get('serial') ?? '').trim().toUpperCase().replace(/\s+/g, '');
+let result: W | null | undefined;
+let limited = false;
+if (serial) {
+  if (tooManyAttempts(`warranty:${clientIp(Astro.request, Astro.clientAddress ?? '')}`, 30)) limited = true;
+  else result = (await list<W>('warranty')).find((w) => w.serial.toUpperCase().replace(/\s+/g, '') === serial) ?? null;
+}
+const today = new Date().toISOString().slice(0, 10);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<Base title="Tra cứu bảo hành" description="Nhập số serial in trên sản phẩm để kiểm tra tình trạng bảo hành chính hãng.">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Bảo hành</span></nav>
+      <h1>Tra cứu <span class="serif gold-text">bảo hành</span></h1>
+      <p class="lead">Nhập số serial in trên tem sản phẩm hoặc phiếu bảo hành.</p>
+    </div>
+  </section>
+  <section class="wrap wr">
+    <form class="card form" method="get">
+      <div class="field">
+        <label for="serial">Số serial</label>
+        <input id="serial" name="serial" class="input" value={serial} required placeholder="Ví dụ: STG2411000123" autocomplete="off" />
+      </div>
+      <button class="btn btn-gold" type="submit"><Icon name="search" size={18} />Tra cứu</button>
+    </form>
+    {limited && <p class="notice">Bạn tra cứu quá nhiều lần. Thử lại sau ít phút.</p>}
+    {result && (
+      <div class:list={['card res', result.expires >= today ? 'ok' : 'exp']} role="status">
+        <p class="st"><Icon name={result.expires >= today ? 'shield' : 'close'} size={20} />{result.expires >= today ? 'Còn bảo hành' : 'Đã hết hạn bảo hành'}</p>
+        <dl>
+          <dt>Sản phẩm</dt><dd>{result.product}</dd>
+          <dt>Serial</dt><dd>{result.serial}</dd>
+          <dt>Kích hoạt</dt><dd>{fmtDate(result.activated)}</dd>
+          <dt>Hết hạn</dt><dd>{fmtDate(result.expires)}</dd>
+          {result.dealer && <><dt>Đại lý</dt><dd>{result.dealer}</dd></>}
+        </dl>
+      </div>
+    )}
+    {result === null && (
+      <div class="card res none" role="status">
+        <p class="st"><Icon name="close" size={20} />Không tìm thấy serial {serial}</p>
+        <p class="muted">Kiểm tra lại số serial, hoặc gọi <a href={`tel:${site.hotlineTel}`}>{site.hotline}</a> kèm ảnh tem sản phẩm để được hỗ trợ.</p>
+      </div>
+    )}
+  </section>
+</Base>
+<style>
+  .wr { max-width: 720px; padding-block: 40px; display: grid; gap: 16px; }
+  .form { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end; padding: 22px; }
+  .res { padding: 22px; }
+  .st { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+  .ok .st { color: var(--ok); }
+  .exp .st, .none .st { color: var(--danger); }
+  dl { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; margin: 16px 0 0; font-size: 14.5px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .none .muted { margin-top: 8px; }
+  .none a { color: var(--gold-3); }
+  @media (max-width: 560px) { .form { grid-template-columns: 1fr; } }
+</style>

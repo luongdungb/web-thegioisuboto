@@ -1,0 +1,381 @@
+---
+// Hero: chiếu nguyên TVC của từng sản phẩm (16:9, không chữ đè, không phủ tối, không làm mờ).
+// Hết một TVC thì tự chuyển sang TVC kế tiếp. Điều khiển nằm dưới video để không che hình:
+// hộp chia đều theo số slide (Sub điện · Sub hơi · Amply / DSP · Amply mono — trường "group" của slide,
+// có thanh tiến trình theo thời lượng video), rồi thanh nút Khám phá / Tất cả <nhóm> / Tư vấn lắp đặt.
+import Icon from './Icon.astro';
+import type { Slide } from '../lib/catalog';
+interface Props { slides: Slide[]; zalo: string }
+const { slides, zalo } = Astro.props;
+const first = slides[0];
+---
+<section class="hero" aria-roledescription="carousel" aria-label="Video sản phẩm nổi bật" data-hero>
+  <div class="screen">
+    {slides.map((s, i) => (
+      <div
+        class:list={['slide', { active: i === 0 }]}
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${i + 1} / ${slides.length}: ${s.title}`}
+        aria-hidden={i === 0 ? undefined : 'true'}
+        data-slide
+        data-product={`/san-pham/${s.product}`}
+        data-name={s.title}
+        data-group={s.group ?? ''}
+        data-link={s.link ?? ''}
+        data-tag={s.tag}
+        data-sub={s.subtitle}
+      >
+        <video
+          muted
+          playsinline
+          preload={i === 0 ? 'auto' : 'none'}
+          poster={s.poster}
+          data-src={s.video}
+          src={i === 0 ? s.video : undefined}
+          autoplay={i === 0}
+          aria-label={`Video giới thiệu ${s.title}`}
+        ></video>
+      </div>
+    ))}
+
+    {slides.length > 1 && (
+      <>
+        <button type="button" class="nav prev" aria-label="Video trước" data-prev><Icon name="chevronLeft" size={22} /></button>
+        <button type="button" class="nav next" aria-label="Video sau" data-next><Icon name="chevronRight" size={22} /></button>
+      </>
+    )}
+    <!-- tạm dừng / âm thanh: góc dưới trái của video -->
+    <div class="media-ctrl">
+      <button type="button" class="mc" aria-label="Tạm dừng video" data-pp><Icon name="pause" size={16} class="i-pause" /><Icon name="play" size={16} class="i-play" /></button>
+      <button type="button" class="mc" aria-label="Bật tiếng" aria-pressed="false" data-mute>
+        <svg class="i-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+        <svg class="i-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <span class="mc-label" data-mute-label>Bật tiếng</span>
+      </button>
+    </div>
+    <!-- điện thoại: chạm vào video không làm gì; chỉ nút này mở video lớn có tiếng -->
+    <button type="button" class="watch" data-watch data-video={first?.video} data-poster={first?.poster} data-title={first?.title} aria-label={`Xem video ${first?.title ?? ''} có tiếng`}>
+      <Icon name="play" size={14} /><span>Xem video</span>
+    </button>
+  </div>
+
+  {slides.length > 1 && (
+    <div class="dock" role="tablist" aria-label="Chọn nhóm sản phẩm" style={`--n:${slides.length}`}>
+      {slides.map((s, i) => (
+        <button type="button" role="tab" class:list={['tab', { active: i === 0 }]} aria-selected={i === 0 ? 'true' : 'false'} aria-label={s.tagline ? `${s.group || s.title}: ${s.tagline}` : (s.group || s.title)} data-tab={i}>
+          <span class="track"><span class="fill"></span></span>
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="lbl">{s.group || s.title}</span>
+          {s.tagline && <span class="name">{s.tagline}</span>}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <div class="bar">
+    <p class="now"><span class="now-tag" data-now-tag>{first?.tag}</span><span class="now-sub" data-now-sub>{first?.subtitle}</span></p>
+    <div class="actions">
+      <a href={`/san-pham/${first?.product ?? ''}`} class="btn btn-gold" data-explore>Khám phá <span data-explore-name>{first?.title}</span><Icon name="arrowRight" /></a>
+      <a href={first?.link || '/san-pham'} class="btn btn-ghost all" data-all hidden={!first?.link}><span data-all-name>Tất cả {(first?.group || '').toLowerCase()}</span></a>
+      <a href={zalo} target="_blank" rel="noopener" class="btn btn-ghost zalo"><Icon name="chat" />Tư vấn lắp đặt</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: calc(var(--header-h) + 8px); background: var(--bg);
+    /* Khung 16:9 gọn hơn: không tràn hết màn hình, chừa chỗ cho hộp 4 mục + thanh nút trong màn hình đầu tiên */
+    --w: min(calc(100% - 2 * var(--gutter)), 1280px, calc((100svh - var(--header-h) - 186px) * 16 / 9));
+    --w-min: min(calc(100% - 2 * var(--gutter)), 760px);
+  }
+  .screen, .dock, .bar { width: var(--w); min-width: var(--w-min); margin-inline: auto; }
+  .screen {
+    position: relative; overflow: hidden; background: #000; aspect-ratio: 16 / 9;
+    border-radius: 18px 18px 0 0; border: 1px solid rgba(255, 255, 255, 0.06); border-bottom: 0;
+  }
+  .slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s linear 0.6s; }
+  .slide.active { opacity: 1; visibility: visible; transition: opacity 0.6s ease; }
+  .slide video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+
+  /* ----- Hộp 4 mục ngay dưới video: mỗi mục là một video; thanh vàng chạy theo thời lượng ----- */
+  .dock {
+    position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+    border-radius: 0 0 18px 18px; overflow: hidden;
+    background:
+      radial-gradient(120% 140% at 50% -40%, rgba(217, 178, 106, 0.12), transparent 60%),
+      linear-gradient(180deg, #1a1510 0%, #110e0b 100%);
+    border: 1px solid var(--line-strong); border-top: 0;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(246, 227, 180, 0.08);
+  }
+  /* đường chỉ vàng mảnh phân cách video và hộp */
+  .dock::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(217, 178, 106, 0.55) 20%, rgba(246, 227, 180, 0.8) 50%, rgba(217, 178, 106, 0.55) 80%, transparent); }
+  .tab {
+    position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 3px; align-items: baseline;
+    padding: 20px clamp(14px, 2vw, 28px) 18px; min-height: 84px; background: none; border: 0; color: var(--muted); text-align: left;
+    transition: color 0.25s, background-color 0.25s;
+  }
+  .tab + .tab::after { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: linear-gradient(180deg, transparent, var(--line-strong), transparent); }
+  .tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.025); }
+  .tab .track { position: absolute; inset: 0 0 auto; height: 2px; background: transparent; overflow: hidden; }
+  .tab .fill { display: block; height: 100%; width: 100%; background: var(--gold-grad); transform-origin: left; transform: scaleX(0); }
+  .tab .num { grid-row: 1 / 3; align-self: center; font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1; color: rgba(217, 178, 106, 0.45); transition: color 0.25s; }
+  .tab .lbl { font-size: clamp(13px, 1.15vw, 16px); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.25s; }
+  .tab .name { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab.active { background: linear-gradient(180deg, rgba(217, 178, 106, 0.1), rgba(217, 178, 106, 0.02)); }
+  .tab.active .num { color: var(--gold); }
+  .tab.active .lbl { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tab.active .name { color: var(--text-2); }
+  .tab:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 16px 8px; }
+  .now { margin: 0; display: flex; align-items: baseline; gap: 12px; min-width: 0; color: var(--muted); font-size: 14px; }
+  .now-tag { flex: none; font-size: 11.5px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+  .now-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { display: flex; align-items: center; gap: 10px; flex: none; margin-left: auto; }
+  /* hộp / thanh hẹp (màn laptop thấp): bỏ số thứ tự và dòng mô tả để tên mục không bị cắt */
+  .dock, .bar { container-type: inline-size; }
+  @container (max-width: 1000px) {
+    .tab { grid-template-columns: minmax(0, 1fr); }
+    .tab .num { display: none; }
+    .tab .lbl { letter-spacing: 0.1em; }
+    .now { display: none; }
+  }
+
+  /* ----- nút nằm trên video: kính tối mờ, rõ hơn khi rê chuột vào video ----- */
+  .nav, .mc {
+    position: absolute; z-index: 3; display: grid; place-items: center; color: #fff;
+    background: rgba(10, 9, 8, 0.42); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: opacity 0.25s, background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.25s var(--ease);
+  }
+  .nav { top: 50%; translate: 0 -50%; width: 52px; height: 52px; border-radius: 999px; }
+  .prev { left: clamp(10px, 1.6vw, 24px); }
+  .next { right: clamp(10px, 1.6vw, 24px); }
+  .nav:hover { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); transform: scale(1.06); }
+  .media-ctrl { position: absolute; z-index: 3; left: clamp(10px, 1.6vw, 24px); bottom: clamp(10px, 1.6vw, 22px); display: flex; gap: 8px; transition: opacity 0.35s, transform 0.35s var(--ease); }
+
+  /* Tự ẩn như YouTube: chỉ hiện khi rê chuột / chạm vào video, khi đang tạm dừng, hoặc khi dùng bàn phím */
+  .nav, .media-ctrl { opacity: 0; pointer-events: none; }
+  .media-ctrl { transform: translateY(6px); }
+  .screen.ui .nav, .screen.ui .media-ctrl, .hero.paused .nav, .hero.paused .media-ctrl,
+  .screen:focus-within .nav, .screen:focus-within .media-ctrl { opacity: 1; pointer-events: auto; transform: none; }
+  .screen.ui { cursor: default; }
+  .screen.idle { cursor: none; }
+  .mc { position: static; height: 40px; min-width: 40px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+  .mc:hover { background: rgba(10, 9, 8, 0.7); border-color: var(--gold); color: var(--gold-3); }
+  .mc :global(.i-play), .mc .i-on { display: none; }
+  .hero.paused [data-pp] :global(.i-play) { display: block; }
+  .hero.paused [data-pp] :global(.i-pause) { display: none; }
+  .hero.sound [data-mute] .i-on { display: block; }
+  .hero.sound [data-mute] .i-off { display: none; }
+
+  .watch { display: none; }
+  /* Màn hình cảm ứng: video tự chiếu, chạm nhầm khi lướt không làm hiện nút hay dừng video.
+     Ẩn mũi tên / tạm dừng / âm thanh; thay bằng một nút "Xem video" luôn hiện ở góc. */
+  @media (hover: none) {
+    .nav, .media-ctrl { display: none; }
+    .watch {
+      position: absolute; z-index: 3; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 12px 0 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 9, 8, 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: #fff; font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
+    }
+    .watch :global(svg) { color: var(--gold-3); }
+    .watch:active { background: var(--gold); color: var(--gold-ink); }
+    .screen { -webkit-tap-highlight-color: transparent; }
+    .slide video { pointer-events: none; }
+  }
+
+  @media (max-width: 1100px) {
+    .now { display: none; }
+    .actions { flex: 1; justify-content: flex-end; }
+  }
+  @media (max-width: 760px) {
+    .hero { padding-top: var(--header-h); --w: 100%; --w-min: 0px; }
+    .screen { border-radius: 0; border: 0; }
+    .dock { border-radius: 0; border-inline: 0; }
+    .tab { grid-template-columns: minmax(0, 1fr); padding: 14px 6px 12px; min-height: 0; text-align: center; justify-items: center; }
+    .tab .num { display: none; }
+    .tab .lbl { font-size: 11.5px; letter-spacing: 0.08em; white-space: normal; line-height: 1.25; }
+    .tab .name { font-size: 11px; line-height: 1.3; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .bar { padding: 12px var(--gutter) 4px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .actions .btn { padding: 0 12px; font-size: 13px; }
+    .actions .zalo { display: none; } /* đã có nút Zalo nổi ở góc màn hình */
+    .actions .all[hidden] ~ .zalo { display: inline-flex; }
+  }
+  @media (max-width: 640px) {
+    [data-explore-name] { display: none; }
+    .nav { width: 40px; height: 40px; }
+    .mc { height: 34px; min-width: 34px; padding: 0 9px; }
+    .mc-label { display: none; }
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) initHero(hero);
+
+  function initHero(root: HTMLElement) {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const explore = root.querySelector<HTMLAnchorElement>('[data-explore]')!;
+    const exploreName = root.querySelector<HTMLElement>('[data-explore-name]')!;
+    const nowTag = root.querySelector<HTMLElement>('[data-now-tag]');
+    const nowSub = root.querySelector<HTMLElement>('[data-now-sub]');
+    const all = root.querySelector<HTMLAnchorElement>('[data-all]');
+    const allName = root.querySelector<HTMLElement>('[data-all-name]')!;
+    const pp = root.querySelector<HTMLButtonElement>('[data-pp]')!;
+    const mute = root.querySelector<HTMLButtonElement>('[data-mute]')!;
+    const watch = root.querySelector<HTMLButtonElement>('[data-watch]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const touch = matchMedia('(hover: none)').matches; // điện thoại / máy tính bảng
+    let modalOpen = false;
+    let index = 0;
+    let userPaused = reduce; // tôn trọng "giảm chuyển động": không tự phát
+    let inView = true;
+    let sound = false;
+    let raf = 0;
+
+    const videoOf = (i: number) => slides[i].querySelector('video')!;
+    const load = (i: number) => {
+      const v = videoOf(i);
+      if (!v.getAttribute('src') && v.dataset.src) { v.src = v.dataset.src; v.preload = 'auto'; }
+    };
+    const shouldPlay = () => !userPaused && !modalOpen && inView && !document.hidden;
+    const sync = () => {
+      const v = videoOf(index);
+      if (shouldPlay()) v.play().catch(() => {}); else v.pause();
+      root.classList.toggle('paused', userPaused);
+      pp.setAttribute('aria-label', userPaused ? 'Phát video' : 'Tạm dừng video');
+    };
+
+    // thanh tiến trình theo thời gian của video đang chiếu
+    const tick = () => {
+      const v = videoOf(index);
+      const f = tabs[index]?.querySelector<HTMLElement>('.fill');
+      if (f && v.duration) f.style.transform = `scaleX(${Math.min(1, v.currentTime / v.duration)})`;
+      raf = requestAnimationFrame(tick);
+    };
+
+    function go(next: number) {
+      next = (next + slides.length) % slides.length;
+      if (next === index) { const v = videoOf(index); v.currentTime = 0; sync(); return; }
+      const prev = videoOf(index);
+      prev.pause();
+      slides[index].classList.remove('active');
+      slides[index].setAttribute('aria-hidden', 'true');
+      load(next);
+      index = next;
+      const cur = slides[index];
+      cur.classList.add('active');
+      cur.removeAttribute('aria-hidden');
+      const v = videoOf(index);
+      v.muted = !sound;
+      v.currentTime = 0;
+      tabs.forEach((t, k) => {
+        t.classList.toggle('active', k === index);
+        t.setAttribute('aria-selected', String(k === index));
+        t.querySelector<HTMLElement>('.fill')!.style.transform = k < index ? 'scaleX(1)' : 'scaleX(0)';
+      });
+      explore.href = cur.dataset.product!;
+      exploreName.textContent = cur.dataset.name!;
+      if (nowTag) nowTag.textContent = cur.dataset.tag ?? '';
+      if (nowSub) nowSub.textContent = cur.dataset.sub ?? '';
+      if (all) {
+        all.hidden = !cur.dataset.link;
+        if (cur.dataset.link) all.href = cur.dataset.link;
+        allName.textContent = `Tất cả ${(cur.dataset.group ?? '').toLowerCase()}`;
+      }
+      watch.dataset.video = v.dataset.src;
+      watch.dataset.poster = v.poster;
+      watch.dataset.title = cur.dataset.name;
+      watch.setAttribute('aria-label', `Xem video ${cur.dataset.name} có tiếng`);
+      sync();
+      load((index + 1) % slides.length); // tải trước video kế tiếp
+    }
+
+    slides.forEach((_, i) => videoOf(i).addEventListener('ended', () => { if (i === index) go(index + 1); }));
+    tabs.forEach((t) => t.addEventListener('click', () => go(Number(t.dataset.tab))));
+    root.querySelector('[data-prev]')!.addEventListener('click', () => go(index - 1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => go(index + 1));
+    pp.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+    mute.addEventListener('click', () => {
+      sound = !sound;
+      videoOf(index).muted = !sound;
+      root.classList.toggle('sound', sound);
+      mute.setAttribute('aria-pressed', String(sound));
+      mute.setAttribute('aria-label', sound ? 'Tắt tiếng' : 'Bật tiếng');
+      const lbl = root.querySelector<HTMLElement>('[data-mute-label]');
+      if (lbl) lbl.textContent = sound ? 'Tắt tiếng' : 'Bật tiếng';
+    });
+    root.addEventListener('keydown', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+    });
+
+    // vuốt trên điện thoại
+    let x0 = 0, y0 = 0, tracking = false;
+    const screen = root.querySelector<HTMLElement>('.screen')!;
+    screen.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; tracking = true; } });
+    screen.addEventListener('pointerup', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) go(index + (dx < 0 ? 1 : -1));
+    });
+
+    // Hiện nút khi có tương tác với video, tự ẩn sau 2,5 giây không động chạm
+    let hideTimer = 0;
+    const showUI = () => {
+      screen.classList.add('ui');
+      screen.classList.remove('idle');
+      clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        if (screen.matches(':focus-within') || root.classList.contains('paused')) return;
+        screen.classList.remove('ui');
+        if (screen.matches(':hover')) screen.classList.add('idle');
+      }, 2500);
+    };
+    screen.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') showUI(); });
+    let lastPointer = 'mouse';
+    screen.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; if (!touch) showUI(); });
+    screen.addEventListener('pointerleave', () => { clearTimeout(hideTimer); screen.classList.remove('ui', 'idle'); });
+    screen.addEventListener('focusin', showUI);
+    // bấm chuột vào video (không trúng nút) = tạm dừng / phát tiếp; trên điện thoại chạm lần đầu chỉ để hiện nút
+    screen.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      if (touch) return; // màn cảm ứng: chạm nhầm khi lướt không làm gì
+      if (lastPointer === 'mouse' || screen.classList.contains('ui-tapped')) { userPaused = !userPaused; sync(); }
+      screen.classList.add('ui-tapped');
+      setTimeout(() => screen.classList.remove('ui-tapped'), 2500);
+    });
+    if (!touch) showUI(); // hiện thoáng lúc mới vào trang để khách biết có nút
+
+    // Nút "Xem video": tạm dừng hero trong lúc xem video lớn, đóng lại thì chiếu tiếp
+    watch.addEventListener('click', () => { modalOpen = true; sync(); });
+    addEventListener('vmodal:close', () => { if (modalOpen) { modalOpen = false; sync(); } });
+
+    // Một số điện thoại chặn tự phát (iPhone chế độ nguồn điện thấp, Android tiết kiệm dữ liệu).
+    // Lần chạm đầu tiên trên trang được tính là thao tác của người dùng nên thử phát lại.
+    if (touch) {
+      const unlock = () => {
+        if (!videoOf(index).paused) { removeEventListener('touchend', unlock); removeEventListener('click', unlock); return; }
+        sync();
+      };
+      addEventListener('touchend', unlock, { passive: true });
+      addEventListener('click', unlock);
+    }
+
+    // dừng khi cuộn khỏi màn hình hoặc chuyển tab trình duyệt
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(screen);
+    document.addEventListener('visibilitychange', sync);
+    addEventListener('load', () => setTimeout(() => slides.length > 1 && load(1), 1500));
+
+    if (slides.length < 2) videoOf(0).loop = true;
+    raf = requestAnimationFrame(tick);
+    sync();
+  }
+</script>

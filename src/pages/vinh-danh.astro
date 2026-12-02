@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getAwards, getProducts } from '../lib/catalog';
+const [awards, products] = await Promise.all([getAwards(), getProducts()]);
+const bySlug = new Map(products.map((p) => [p.slug, p]));
+---
+<Base title="Vinh danh" description="Thành tích thi đấu của các hệ thống dùng thiết bị chính hãng.">
+  <section class="page-hero hof">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Vinh danh</span></nav>
+      <p class="eyebrow" style="margin-top:14px">Showcase · Hall of Fame</p>
+      <h1>Được chứng minh <span class="serif gold-text">trên sân khấu thi đấu</span></h1>
+      <p class="lead">Thành tích của các hệ thống dùng thiết bị chúng tôi phân phối. Xem kết quả, rồi tìm sản phẩm.</p>
+    </div>
+  </section>
+  <section class="wrap awards">
+    {awards.length ? awards.map((a, i) => (
+      <article class="card award reveal" style={`--d:${(i % 3) * 0.06}s`}>
+        <div class="img"><img src={a.image} alt={a.title} loading="lazy" /><span class="rank"><Icon name="trophy" size={16} />{a.rank}</span></div>
+        <div class="body">
+          <div class="tags"><span class="chip">{a.event}</span>{a.sample && <span class="chip chip-sample">Dữ liệu mẫu</span>}</div>
+          <h2>{a.title}</h2>
+          <p class="muted">{[a.car, a.dealer].filter(Boolean).join(' · ')}</p>
+          {a.products.length > 0 && <p class="prods">{a.products.map((s) => bySlug.get(s)).filter(Boolean).map((p) => <a href={`/san-pham/${p!.slug}`}>{p!.name}</a>)}</p>}
+        </div>
+      </article>
+    )) : <div class="empty"><strong>Đang cập nhật thành tích</strong>Kết quả các giải đấu sẽ sớm có tại đây.</div>}
+  </section>
+</Base>
+<style>
+  .hof::after { content: ''; position: absolute; right: -80px; top: 40px; width: 420px; height: 420px; border-radius: 50%; border: 1px solid var(--line-strong); box-shadow: inset 0 0 0 40px rgba(217, 178, 106, 0.03), 0 0 0 80px rgba(217, 178, 106, 0.02); pointer-events: none; }
+  .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 18px; padding-block: 40px; }
+  .award { overflow: hidden; }
+  .img { position: relative; aspect-ratio: 16 / 10; }
+  .img img { width: 100%; height: 100%; object-fit: cover; }
+  .rank { position: absolute; left: 14px; top: 14px; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 99px; background: var(--gold-grad); color: var(--gold-ink); font-weight: 700; font-size: 13px; }
+  .body { padding: 20px; display: grid; gap: 8px; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  h2 { font-size: 20px; }
+  .prods { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; }
+  .prods a { color: var(--gold-3); text-decoration: underline; text-underline-offset: 3px; }
+</style>

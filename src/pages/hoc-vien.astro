@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PostGrid from '../components/PostGrid.astro';
+import { getPosts } from '../lib/catalog';
+const posts = await getPosts('academy');
+---
+<Base title="Học viện" description="Kiến thức âm thanh xe hơi dễ hiểu: sub điện, công suất RMS, DSP, loa phân tần.">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Học viện</span></nav>
+      <p class="eyebrow" style="margin-top:14px">Học viện thegioisuboto</p>
+      <h1>Kiến thức từ thực tế, <span class="serif gold-text">không phải từ brochure</span></h1>
+      <p class="lead">Âm thanh hay không cần phải khó hiểu. Mỗi bài một chủ đề, đọc trong vài phút.</p>
+    </div>
+  </section>
+  <section class="wrap" style="padding-block:40px"><PostGrid posts={posts} /></section>
+</Base>

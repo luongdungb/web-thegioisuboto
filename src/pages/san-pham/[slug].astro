@@ -1,0 +1,322 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import VideoModal from '../../components/VideoModal.astro';
+import ComparePicker from '../../components/ComparePicker.astro';
+import Icon from '../../components/Icon.astro';
+import { getSite, getProduct, getProducts, getBrands, getCategories, getInstalls, priceVisible, vnd, TAGS, groupOf, renderBody } from '../../lib/catalog';
+
+const { slug } = Astro.params;
+const p = await getProduct(slug!);
+if (!p) return Astro.rewrite('/404');
+
+const [site, products, brands, categories, installs] = await Promise.all([getSite(), getProducts(), getBrands(), getCategories(), getInstalls()]);
+const brand = brands.find((b) => b.slug === p.brand);
+const cat = categories.find((c) => c.slug === p.category);
+const group = groupOf(categories, p.category);
+const specGroups = p.specGroups?.length ? p.specGroups : p.specs.length ? [{ title: '', items: p.specs.map((x) => (x.v ? `${x.k}: ${x.v}` : x.k)) }] : [];
+const installs_ = (p.install ?? '').split(/\n+/).map((x) => x.trim()).filter(Boolean);
+const youtube = p.youtube ?? [];
+// "Tên: giá trị" → in đậm phần tên
+const splitKv = (line: string) => { const i = line.indexOf(':'); return i > 0 && i < 48 ? [line.slice(0, i), line.slice(i + 1).trim()] : ['', line]; };
+const brandName = new Map(brands.map((b) => [b.slug, b.name]));
+const partner = Astro.locals.partner;
+const showPrice = priceVisible(p, site, partner);
+const images = [{ src: p.image, alt: p.name }, ...p.gallery.filter((g) => g.src !== p.image)];
+// ảnh thư viện (public/images/g) là ảnh chụp có nền: gắn sẵn .is-photo để không nháy lúc tải (fit-photo.ts kiểm lại)
+const isGallery = (src: string) => src.startsWith('/images/g/');
+const same = products.filter((x) => x.slug !== p.slug && x.category === p.category);
+const related = [...same.filter((x) => x.brand === p.brand), ...same.filter((x) => x.brand !== p.brand)].slice(0, 4);
+const usedIn = installs.filter((i) => i.products.includes(p.slug));
+const zaloMsg = `${site.zalo}`;
+---
+<Base title={p.name} description={`${p.name} — ${brand?.name ?? ''} chính hãng. ${p.specs.slice(0, 3).map((s) => `${s.k}: ${s.v}`).join(', ')}`} image={p.image}>
+  <section class="pd wrap">
+    <nav class="crumbs" aria-label="Đường dẫn">
+      <a href="/">Trang chủ</a><span aria-hidden="true">/</span>
+      <a href="/san-pham">Sản phẩm</a><span aria-hidden="true">/</span>
+      {group && group.slug !== cat?.slug && <><a href={`/san-pham?c=${group.slug}`}>{group.label}</a><span aria-hidden="true">/</span></>}
+      {cat && <><a href={`/san-pham?c=${cat.slug}`}>{cat.label}</a><span aria-hidden="true">/</span></>}
+      <span>{p.name}</span>
+    </nav>
+
+    <div class="pd-grid">
+      <div class="gallery" data-gallery>
+        <div class="well main">
+          <img src={images[0].src} alt={images[0].alt ?? p.name} width="900" height="900" data-main fetchpriority="high" class:list={[{ 'is-photo': isGallery(images[0].src) }]} />
+          {p.tags.map((t) => TAGS[t] && <span class="chip chip-solid tag">{TAGS[t]}</span>)}
+        </div>
+        {(images.length > 1 || p.video) && (
+          <div class="thumbs" role="list">
+            {images.map((im, i) => (
+              <button type="button" role="listitem" class:list={['thumb', { on: i === 0 }]} data-src={im.src} data-alt={im.alt ?? p.name} aria-label={`Xem ảnh ${i + 1}`}>
+                <img src={im.src} alt="" loading="lazy" width="120" height="120" class:list={[{ 'is-photo': isGallery(im.src) }]} />
+              </button>
+            ))}
+            {p.video && (
+              <button type="button" class="thumb vthumb" data-video={p.video} data-poster={p.videoPoster} data-title={p.name} aria-label="Xem video sản phẩm">
+                {p.videoPoster && <img src={p.videoPoster} alt="" loading="lazy" />}
+                <Icon name="play" size={18} />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      <aside class="panel" aria-label="Thông tin và thông số sản phẩm">
+        <div class="p-head">
+          <p class="p-eyebrow">
+            <a href={`/thuong-hieu/${p.brand}`}>{brand?.name ?? p.brand}</a>
+            {cat && <><span aria-hidden="true">·</span><a href={`/san-pham?c=${cat.slug}`}>{cat.label}</a></>}
+          </p>
+          <h1>{p.name}</h1>
+          {(brand?.origin || p.status) && (
+            <p class="p-meta">
+              {brand?.origin && <span>{brand.name} · {brand.origin}</span>}
+              {p.status && <span class="stock">{p.status}</span>}
+            </p>
+          )}
+
+          <div class="p-price">
+            {showPrice ? (
+              <><strong class="price gold-text">{vnd(p.price!)}</strong><span class="label">Giá bán lẻ</span></>
+            ) : (
+              <><strong class="price contact">Liên hệ báo giá</strong>
+              {!partner && <a class="p-login" href={`/dai-ly/khu-vuc-rieng?next=${encodeURIComponent(Astro.url.pathname)}`}><Icon name="user" size={14} />Đại lý? Đăng nhập để xem giá</a>}</>
+            )}
+          </div>
+          {showPrice && site.priceNote && <p class="hint">{site.priceNote}</p>}
+          {partner && (
+            <div class="dealer-box">
+              <span class="chip"><Icon name="key" size={12} />Đối tác</span>
+              <span>Giá đại lý: <strong>{p.dealerPrice ? vnd(p.dealerPrice) : 'chưa cập nhật'}</strong></span>
+              <span>Tồn kho: <strong>{p.stock || 'liên hệ'}</strong></span>
+            </div>
+          )}
+
+          <div class="actions">
+            <button type="button" class="btn btn-gold" data-add={p.slug}><Icon name="plus" />Thêm vào hệ thống</button>
+            <button type="button" class="btn btn-ghost" data-compare={p.slug} data-group={group?.slug ?? p.category} data-group-label={group?.label ?? ''} aria-pressed="false" aria-haspopup="dialog"><Icon name="compare" /><span data-compare-label>So sánh</span></button>
+            <a href={zaloMsg} target="_blank" rel="noopener" class="btn btn-ghost"><Icon name="chat" />Nhắn Zalo</a>
+            {p.video && <button type="button" class="btn btn-ghost" data-video={p.video} data-poster={p.videoPoster} data-title={p.name}><Icon name="play" />Xem TVC</button>}
+          </div>
+          <p class="toast" role="status" aria-live="polite" data-toast></p>
+        </div>
+
+        {specGroups.length > 0 && (
+          <div class="p-specs">
+            <div class="p-specs-head">
+              <h2>Thông số kỹ thuật</h2>
+              <span class="badge"><Icon name="check" size={12} />Chính hãng</span>
+            </div>
+            {specGroups.map((g) => (
+              <div class="sg">
+                {g.title && <h3>{g.title}</h3>}
+                <dl>{g.items.map((it) => { const [k, v] = splitKv(it); return k ? <div class="row"><dt>{k}</dt><dd>{v}</dd></div> : <div class="row note"><dd>{v}</dd></div>; })}</dl>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div class="p-foot">
+          <p class="p-assure"><span class="ok-ic"><Icon name="check" size={12} /></span><span><strong>Sản phẩm chính hãng</strong> · bảo hành {p.warranty || 'theo hãng'}</span></p>
+          <a class="p-dealer" href="/dai-ly">
+            <Icon name="pin" size={18} />
+            <span><strong>Mua & lắp tại đại lý chính hãng</strong><small>Tìm đại lý gần bạn</small></span>
+            <Icon name="arrowRight" size={16} />
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    {(p.description || installs_.length || p.warrantyNote || youtube.length > 0) && (
+      <div class="detail">
+        <div class="desc">
+          {p.description && (<><h2>Mô tả</h2><div class="prose" set:html={renderBody(p.description)} /></>)}
+          {youtube.length > 0 && (
+            <div class="yt-block">
+              <h2>Video sản phẩm</h2>
+              <div class="yts">
+                {youtube.map((id) => (
+                  <button type="button" class="yt" data-yt={id} aria-label={`Phát video YouTube về ${p.name}`}>
+                    <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
+                    <span class="yt-play"><Icon name="play" size={22} /></span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        <aside class="side">
+          {installs_.length > 0 && (
+            <div class="card sidebox"><h3><Icon name="car" size={18} />Vị trí lắp đặt</h3><ul>{installs_.map((x) => <li>{x}</li>)}</ul></div>
+          )}
+          <div class="card sidebox"><h3><Icon name="shield" size={18} />Chế độ bảo hành</h3><p>{p.warrantyNote || `Bảo hành ${p.warranty || "theo hãng"} trên toàn quốc.`}</p></div>
+        </aside>
+      </div>
+    )}
+
+    {usedIn.length > 0 && (
+      <div class="block">
+        <h2>Đã lắp trên</h2>
+        <div class="used">{usedIn.map((i) => <a href="/showcase" class="card used-card"><img src={i.images[0]} alt="" loading="lazy" /><span><strong>{i.car}</strong><span class="muted">{i.title}</span></span></a>)}</div>
+      </div>
+    )}
+
+    {related.length > 0 && (
+      <div class="block">
+        <div class="section-head"><h2>Sản phẩm cùng loại</h2><a class="link-arrow" href={`/san-pham?c=${p.category}`}>Xem thêm<Icon name="arrowRight" /></a></div>
+        <div class="grid grid-4">{related.map((r) => <ProductCard p={r} site={site} brandName={brandName.get(r.brand)} />)}</div>
+      </div>
+    )}
+  </section>
+  <VideoModal />
+  <ComparePicker />
+</Base>
+
+<style>
+  .pd { padding-top: calc(var(--header-h) + 28px); }
+  .pd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); gap: clamp(24px, 4vw, 64px); margin-top: 22px; align-items: start; }
+  .pd-grid > *, .detail > * { min-width: 0; }
+  .gallery { position: sticky; top: calc(var(--header-h) + 20px); }
+  .main { border-radius: var(--r-lg); }
+  @media (min-width: 901px) { .main { aspect-ratio: 4 / 3; } }
+  .main img { padding: 8%; }
+  .tag { position: absolute; top: 16px; left: 16px; }
+  .thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .thumb { position: relative; flex: none; width: 84px; height: 84px; padding: 0; border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: radial-gradient(circle at 50% 40%, #fbf7ef, #ddd3c0); transition: border-color 0.2s; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; padding: 6px; mix-blend-mode: multiply; }
+  .thumb.on, .thumb:hover { border-color: var(--gold); }
+  .vthumb { background: #000; color: var(--gold-3); display: grid; place-items: center; }
+  .vthumb img { position: absolute; inset: 0; object-fit: cover; padding: 0; mix-blend-mode: normal; opacity: 0.6; }
+  .vthumb :global(svg) { position: relative; }
+
+  /* ----- Cột phải: thẻ thông tin + thông số (giống bảng spec của trang hãng) ----- */
+  .panel { border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: linear-gradient(180deg, var(--surface) 0%, var(--bg-2) 100%); overflow: hidden; }
+  .p-head { padding: 24px 26px 18px; }
+  .p-eyebrow { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  .p-eyebrow a:hover { color: var(--gold-3); }
+  .p-eyebrow span { opacity: 0.6; }
+  .panel h1 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; margin-top: 10px; }
+  .p-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .stock { color: var(--ok); }
+  .p-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-top: 16px; }
+  .price { font-size: clamp(26px, 2.6vw, 34px); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+  .price.contact { font-size: 22px; color: var(--gold-3); }
+  .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .p-login { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--gold-3); text-decoration: underline; text-underline-offset: 3px; }
+  .hint { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+  .dealer-box { margin-top: 14px; padding: 10px 12px; border-radius: var(--r-sm); border: 1px dashed var(--line-strong); display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 13.5px; color: var(--text-2); }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+  .actions .btn { --h: 44px; min-width: 0; padding: 0 12px; font-size: 13.5px; }
+  .actions .btn-gold { grid-column: 1 / -1; }
+  .actions .btn:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .toast { min-height: 0; margin-top: 8px; font-size: 13.5px; color: var(--ok); }
+  .toast:empty { display: none; }
+  .toast a { text-decoration: underline; }
+
+  .p-specs { padding: 18px 26px 6px; border-top: 1px solid var(--line-strong); }
+  .p-specs-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .p-specs-head h2 { font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-2); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--ok); background: rgba(108, 197, 150, 0.12); border: 1px solid rgba(108, 197, 150, 0.3); }
+  .sg + .sg { margin-top: 10px; }
+  .sg h3 { font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin: 12px 0 2px; }
+  .sg dl { margin: 0; }
+  .row { display: grid; grid-template-columns: minmax(92px, 40%) minmax(0, 1fr); align-items: baseline; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .sg:last-child .row:last-child { border-bottom: 0; }
+  .row dt { color: var(--muted); }
+  .row dd { margin: 0; text-align: right; color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .row.note dd { grid-column: 1 / -1; text-align: left; color: var(--text-2); font-weight: 400; }
+
+  .p-foot { padding: 14px 26px 22px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+  .p-assure { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--text-2); }
+  .p-assure strong { color: var(--ok); font-weight: 600; }
+  .ok-ic { flex: none; width: 20px; height: 20px; border-radius: 99px; display: grid; place-items: center; background: var(--ok); color: #0b0907; }
+  .p-dealer { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r); border: 1px solid var(--line-strong); background: rgba(217, 178, 106, 0.06); transition: border-color 0.2s, background-color 0.2s; }
+  .p-dealer:hover { border-color: var(--gold); background: rgba(217, 178, 106, 0.1); }
+  .p-dealer > :global(svg:first-child) { color: var(--gold); flex: none; }
+  .p-dealer > :global(svg:last-child) { color: var(--gold); margin-left: auto; flex: none; }
+  .p-dealer span { display: grid; }
+  .p-dealer strong { font-size: 14.5px; }
+  .p-dealer small { font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .p-head { padding: 20px 18px 16px; }
+    .p-specs { padding: 16px 18px 4px; }
+    .p-foot { padding: 12px 18px 18px; }
+    .row { font-size: 13.5px; }
+  }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; margin-top: clamp(48px, 6vw, 80px); align-items: start; }
+  .desc .prose { max-width: 75ch; }
+  .yt-block { margin-top: 40px; }
+  .yts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+  .yt { position: relative; padding: 0; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+  .yt img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: opacity 0.3s, transform 0.6s var(--ease); }
+  .yt:hover img { opacity: 1; transform: scale(1.04); }
+  .yt-play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 58px; height: 58px; border-radius: 99px; display: grid; place-items: center; background: rgba(217, 178, 106, 0.92); color: var(--gold-ink); }
+  .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .side { display: grid; gap: 14px; position: sticky; top: calc(var(--header-h) + 20px); }
+  .sidebox { padding: 20px; }
+  .sidebox h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin-bottom: 10px; }
+  .sidebox h3 :global(svg) { color: var(--gold); }
+  .sidebox ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: 14.5px; color: var(--text-2); }
+  .sidebox li::marker { color: var(--gold); }
+  .sidebox p { font-size: 14.5px; color: var(--text-2); }
+  .detail h2, .block h2 { font-size: 26px; margin-bottom: 18px; }
+  .specs { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .specs th, .specs td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .specs th { width: 40%; color: var(--muted); font-weight: 500; }
+  .specs tr:nth-child(odd) { background: rgba(255, 255, 255, 0.015); }
+  .block { margin-top: clamp(48px, 6vw, 80px); }
+  .used { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+  .used-card { overflow: hidden; display: grid; }
+  .used-card img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
+  .used-card > span { display: grid; padding: 14px; gap: 2px; }
+  @media (max-width: 900px) { .pd-grid, .detail { grid-template-columns: minmax(0, 1fr); } .gallery, .side { position: static; } }
+</style>
+
+<script>
+  import { addToConfig, getCompare, setCompare, openComparePicker, COMPARE_MAX } from '../../scripts/config-store';
+  import { loadCatalog } from '../../scripts/catalog-client';
+  const toast = document.querySelector<HTMLElement>('[data-toast]')!;
+  const say = (html: string) => { toast.innerHTML = html; };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-gallery] .thumb[data-src]').forEach((t) => t.addEventListener('click', () => {
+    const main = document.querySelector<HTMLImageElement>('[data-main]')!;
+    // đổi kiểu khung ngay theo ảnh nhỏ (đã được fit-photo.ts phân loại) để không nháy lúc ảnh lớn đang tải
+    main.classList.toggle('is-photo', Boolean(t.querySelector('img')?.classList.contains('is-photo')));
+    main.src = t.dataset.src!; main.alt = t.dataset.alt!;
+    document.querySelectorAll('[data-gallery] .thumb').forEach((x) => x.classList.toggle('on', x === t));
+  }));
+  // YouTube chỉ tải khi khách bấm, dùng youtube-nocookie
+  document.querySelectorAll<HTMLButtonElement>('[data-yt]').forEach((b) => b.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`;
+    f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    f.title = b.getAttribute('aria-label') ?? 'Video YouTube';
+    b.replaceChildren(f);
+  }, { once: true }));
+  document.querySelector<HTMLButtonElement>('[data-add]')?.addEventListener('click', (e) => {
+    addToConfig((e.currentTarget as HTMLElement).dataset.add!);
+    say('Đã thêm vào hệ thống. <a href="/ghep-he-thong">Xem hệ thống của bạn</a>');
+  });
+  // So sánh: đặt sản phẩm này lên đầu, chỉ giữ sản phẩm cùng nhóm (so amply với loa không nói lên gì),
+  // rồi mở hộp chọn các sản phẩm cùng nhóm để thêm
+  const cmp = document.querySelector<HTMLButtonElement>('[data-compare]')!;
+  const cmpLabel = cmp.querySelector<HTMLElement>('[data-compare-label]')!;
+  const syncCmp = () => {
+    const on = getCompare().includes(cmp.dataset.compare!);
+    cmp.setAttribute('aria-pressed', String(on));
+    cmpLabel.textContent = on ? `Đang so sánh (${getCompare().length}/${COMPARE_MAX})` : 'So sánh';
+  };
+  syncCmp();
+  addEventListener('tgsb:store', syncCmp);
+  cmp.addEventListener('click', async () => {
+    const slug = cmp.dataset.compare!;
+    const c = await loadCatalog();
+    const group = new Map(c.products.map((x) => [x.s, x.g]));
+    const same = getCompare().filter((s) => s !== slug && group.get(s) === cmp.dataset.group);
+    setCompare([slug, ...same].slice(0, COMPARE_MAX));
+    openComparePicker(cmp.dataset.group!, cmp.dataset.groupLabel!);
+  });
+</script>

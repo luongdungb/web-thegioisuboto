@@ -1,0 +1,143 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getSite, getProducts, getBrands, getCategories, categoryTree, groupOf, inCategory } from '../../lib/catalog';
+
+const [site, products, brands, categories] = await Promise.all([getSite(), getProducts(), getBrands(), getCategories()]);
+const brandName = new Map(brands.map((b) => [b.slug, b.name]));
+const q = Astro.url.searchParams;
+const c0 = q.get('c') ?? '';
+const b0 = q.get('b') ?? '';
+const s0 = q.get('q') ?? '';
+const tree = categoryTree(categories);
+const countCat = (slug: string) => products.filter((p) => inCategory(categories, p, slug)).length;
+const countBrand = (slug: string) => products.filter((p) => p.brand === slug).length;
+const current = categories.find((c) => c.slug === c0);
+const activeGroup = c0 ? groupOf(categories, c0)?.slug ?? '' : '';
+const heading = current ? current.label : 'Tất cả sản phẩm';
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+---
+<Base title="Sản phẩm" description={`${products.length} sản phẩm âm thanh xe hơi chính hãng: sub điện, sub hơi, amply và DSP.`}>
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><span>Sản phẩm</span></nav>
+      <h1>Danh mục <span class="serif gold-text">chính hãng</span></h1>
+      <p class="lead">{products.length} sản phẩm từ {brands.length} thương hiệu. Lọc theo hạng mục, thương hiệu hoặc gõ tên sản phẩm.</p>
+    </div>
+  </section>
+
+  <section class="wrap catalog" data-catalog>
+    <form class="filters" id="tim" role="search" onsubmit="return false">
+      <div class="search">
+        <Icon name="search" size={18} />
+        <label class="sr-only" for="f-q">Tìm sản phẩm</label>
+        <input id="f-q" class="input" name="q" type="search" placeholder="Tìm theo tên, ví dụ: SA-8W, K2.02…" value={s0} autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="f-c">Hạng mục</label>
+        <select id="f-c" name="c" class="select">
+          <option value="">Tất cả hạng mục</option>
+          {tree.map((g) => (
+            <optgroup label={g.label}>
+              <option value={g.slug} data-label={g.label} selected={g.slug === c0}>Tất cả {g.label.toLowerCase()} ({countCat(g.slug)})</option>
+              {g.children.map((c) => <option value={c.slug} data-label={c.label} selected={c.slug === c0}>{c.label} ({countCat(c.slug)})</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-b">Thương hiệu</label>
+        <select id="f-b" name="b" class="select">
+          <option value="">Tất cả thương hiệu</option>
+          {brands.map((b) => <option value={b.slug} selected={b.slug === b0}>{b.name} ({countBrand(b.slug)})</option>)}
+        </select>
+      </div>
+    </form>
+
+    <div class="chips" role="group" aria-label="Lọc nhanh theo hạng mục">
+      <button type="button" class:list={['qchip', { on: !c0 }]} data-qc="">Tất cả</button>
+      {tree.map((g) => <button type="button" class:list={['qchip', { on: g.slug === activeGroup }]} data-qc={g.slug}>{g.label}</button>)}
+    </div>
+    <div class="chips sub" role="group" aria-label="Mục con">
+      {tree.map((g) => g.children.map((c) => <button type="button" class:list={['qchip', 'small', { on: c.slug === c0 }]} data-qc={c.slug} data-parent={g.slug} hidden={g.slug !== activeGroup}>{c.label}</button>))}
+    </div>
+
+    <div class="count-row"><h2 data-heading>{heading}</h2><p class="count" aria-live="polite"><strong data-count>{products.length}</strong> sản phẩm</p></div>
+
+    <div class="grid grid-4" data-grid>
+      {products.map((p) => (
+        <div class="cell" data-c={p.category} data-g={groupOf(categories, p.category)?.slug} data-b={p.brand} data-n={norm(`${p.name} ${brandName.get(p.brand) ?? ''} ${p.series}`)}>
+          <ProductCard p={p} site={site} brandName={brandName.get(p.brand)} />
+        </div>
+      ))}
+    </div>
+    <div class="empty" data-empty hidden><strong>Không có sản phẩm phù hợp</strong>Thử bỏ bớt bộ lọc hoặc gõ tên ngắn hơn.</div>
+  </section>
+</Base>
+
+<style>
+  .catalog { padding-block: 32px 40px; }
+  .filters { display: grid; grid-template-columns: 1fr 240px 240px; gap: 14px; align-items: end; position: sticky; top: calc(var(--header-h) + 10px); z-index: 5; padding: 14px; border-radius: var(--r-lg); background: rgba(22, 18, 14, 0.9); border: 1px solid var(--line); backdrop-filter: blur(14px); }
+  .search { position: relative; }
+  .search :global(svg) { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--gold); pointer-events: none; }
+  .search .input { padding-left: 42px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 18px 0 6px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .qchip { flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--text-2); font-size: 14px; transition: 0.2s; }
+  .qchip:hover { color: var(--text); border-color: var(--gold); }
+  .chips.sub { padding-top: 4px; }
+  .chips.sub:not(:has(.qchip:not([hidden]))) { display: none; }
+  .qchip[hidden] { display: none; }
+  .qchip.small { min-height: 36px; font-size: 13px; }
+  .qchip.on { background: var(--gold-grad); color: var(--gold-ink); border-color: transparent; font-weight: 600; }
+  .count-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 18px 0 20px; }
+  .count-row h2 { font-size: 24px; }
+  .count { margin: 0; color: var(--muted); font-size: 14px; }
+  .count strong { color: var(--gold-3); }
+  .cell { display: grid; min-width: 0; }
+  .cell[hidden] { display: none; }
+  @media (max-width: 860px) { .filters { grid-template-columns: 1fr 1fr; position: static; } .search { grid-column: 1 / -1; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-catalog]')!;
+  const qEl = root.querySelector<HTMLInputElement>('#f-q')!;
+  const cEl = root.querySelector<HTMLSelectElement>('#f-c')!;
+  const bEl = root.querySelector<HTMLSelectElement>('#f-b')!;
+  const cells = [...root.querySelectorAll<HTMLElement>('[data-c]')];
+  const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-qc]')];
+  // mục con → nhóm, slug → tên (để đổi tiêu đề khi lọc)
+  const groups = new Map(chips.filter((x) => x.dataset.parent).map((x) => [x.dataset.qc!, x.dataset.parent!]));
+  const labels = new Map([...cEl.querySelectorAll('option')].filter((o) => o.value).map((o) => [o.value, o.dataset.label ?? o.textContent!]));
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
+
+  function apply() {
+    const q = norm(qEl.value), c = cEl.value, b = bEl.value;
+    const words = q.split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const el of cells) {
+      const ok = (!c || el.dataset.c === c || el.dataset.g === c) && (!b || el.dataset.b === b) && words.every((w) => el.dataset.n!.includes(w));
+      el.hidden = !ok;
+      if (ok) n++;
+    }
+    root.querySelector('[data-count]')!.textContent = String(n);
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+    const group = groups.get(c) ?? c;
+    chips.forEach((ch) => {
+      ch.classList.toggle('on', ch.dataset.parent ? ch.dataset.qc === c : ch.dataset.qc === group);
+      if (ch.dataset.parent) ch.hidden = ch.dataset.parent !== group;
+    });
+    document.querySelector('[data-heading]')!.textContent = labels.get(c) ?? 'Tất cả sản phẩm';
+    const u = new URL(location.href);
+    for (const [k, v] of [['q', qEl.value.trim()], ['c', c], ['b', b]]) v ? u.searchParams.set(k, v) : u.searchParams.delete(k);
+    history.replaceState(null, '', u);
+  }
+  let t = 0;
+  qEl.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(apply, 120); });
+  cEl.addEventListener('change', apply);
+  bEl.addEventListener('change', apply);
+  chips.forEach((ch) => ch.addEventListener('click', () => { cEl.value = ch.dataset.qc!; apply(); }));
+  apply();
+  if (location.hash === '#tim') qEl.focus();
+</script>
