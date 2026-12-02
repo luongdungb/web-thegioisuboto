@@ -6,6 +6,8 @@ export type Media = { src: string; alt?: string };
 export type SpecGroup = { title: string; items: string[] };
 export type Product = {
   id: string; slug: string; name: string; brand: string; category: string; series: string;
+  /** Mã sản phẩm (DK500.1, ST10 Pro…) để khớp với file Excel bảng giá / tồn kho. Nhiều mã cách nhau bằng dấu phẩy. */
+  code?: string;
   image: string; gallery: Media[]; video: string; videoPoster: string; youtube?: string[];
   specGroups?: SpecGroup[]; specs: Spec[];
   install: string; warranty: string; warrantyNote?: string; status?: string; description: string;

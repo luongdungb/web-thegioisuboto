@@ -30,12 +30,13 @@ const PRODUCT_TAGS = [
 export const COLLECTIONS: ColDef[] = [
   {
     name: 'products', label: 'Sản phẩm', singular: 'sản phẩm', icon: 'speaker', titleField: 'name',
-    columns: [{ name: 'image', label: '', type: 'image' }, { name: 'name', label: 'Tên' }, { name: 'brand', label: 'Thương hiệu' }, { name: 'price', label: 'Giá', type: 'money' }, { name: 'showPrice', label: 'Hiện giá', type: 'bool' }, { name: 'published', label: 'Hiển thị', type: 'bool' }],
+    columns: [{ name: 'image', label: '', type: 'image' }, { name: 'name', label: 'Tên' }, { name: 'code', label: 'Mã' }, { name: 'brand', label: 'Thương hiệu' }, { name: 'price', label: 'Giá', type: 'money' }, { name: 'showPrice', label: 'Hiện giá', type: 'bool' }, { name: 'published', label: 'Hiển thị', type: 'bool' }],
     publicUrl: (d) => `/san-pham/${d.slug}`,
     newDefaults: { gallery: [], specs: [], tags: [], price: null, showPrice: false, dealerPrice: null, published: true },
     fields: [
       { name: 'name', label: 'Tên sản phẩm', type: 'text', required: true, full: true },
       { name: 'slug', label: 'Đường dẫn (slug)', type: 'text', help: 'Để trống sẽ tự tạo từ tên. Đổi slug làm đổi địa chỉ trang.' },
+      { name: 'code', label: 'Mã sản phẩm', type: 'text', help: 'Dùng để khớp với file Excel khi nhập bảng giá / tồn kho (ví dụ: DK500.1). Nhiều mã gọi khác nhau thì cách nhau bằng dấu phẩy.' },
       { name: 'brand', label: 'Thương hiệu', type: 'select', options: 'brands', required: true },
       { name: 'category', label: 'Danh mục', type: 'select', options: 'categories', required: true },
       { name: 'status', label: 'Tình trạng', type: 'text', help: 'Ví dụ: Còn hàng, Hết hàng, Đặt trước' },

@@ -7,3 +7,6 @@ dist/
 !.env.example
 *.log
 .DS_Store
+
+# Giá đại lý và dữ liệu nội bộ: không đưa lên GitHub (repo công khai)
+private/

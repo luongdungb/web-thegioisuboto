@@ -24,6 +24,7 @@ const path = Astro.url.pathname;
           <a href="/admin" class="brand"><Logo /></a>
           <nav aria-label="Quản trị">
             <a href="/admin" class:list={{ on: path === '/admin' || path === '/admin/' }}><Icon name="grid" size={18} />Tổng quan</a>
+            <a href="/admin/nhap-gia" class:list={{ on: path.startsWith('/admin/nhap-gia') }}><Icon name="upload" size={18} />Nhập bảng giá</a>
             {COLLECTIONS.map((c) => (
               <a href={c.singleton ? `/admin/${c.name}/${c.name}` : `/admin/${c.name}`} class:list={{ on: path.startsWith(`/admin/${c.name}`) }}>
                 <Icon name={c.icon as any} size={18} />{c.label}

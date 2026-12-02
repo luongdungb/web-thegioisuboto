@@ -1,0 +1,210 @@
+---
+// Nhập bảng giá bán lẻ, giá đại lý, tồn kho từ file Excel: chọn file → xem trước thay đổi → xác nhận.
+import Admin from '../../layouts/Admin.astro';
+import Icon from '../../components/Icon.astro';
+import { list } from '../../lib/server/store';
+
+type Log = { id: string; at: string; file: string; changed: number; unmatched: number };
+const logs = (await list<Log>('imports')).slice(0, 5);
+const when = (s: string) => new Date(s).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' });
+---
+<Admin title="Nhập bảng giá">
+  <div class="a-head">
+    <div><h1>Nhập bảng giá &amp; tồn kho</h1><p class="muted">Cập nhật giá bán lẻ, giá đại lý và tồn kho cho nhiều sản phẩm một lần từ file Excel.</p></div>
+    <a class="btn btn-ghost btn-sm" href="/admin/api/bang-gia.xlsx"><Icon name="download" size={16} />Tải bảng giá hiện tại (Excel)</a>
+  </div>
+
+  <div class="grid">
+    <form class="card pick" data-form>
+      <label class="drop" data-drop>
+        <Icon name="upload" size={28} />
+        <strong data-fname>Chọn file Excel (.xlsx) hoặc kéo thả vào đây</strong>
+        <span class="muted">Tối đa 5 MB · cũng nhận .csv</span>
+        <input type="file" name="file" accept=".xlsx,.csv" required data-file />
+      </label>
+      <button class="btn btn-gold" type="submit" data-preview><Icon name="eye" size={18} />Xem trước thay đổi</button>
+      <p class="error" role="alert" data-err hidden></p>
+    </form>
+
+    <div class="card how">
+      <p class="eyebrow">File cần có</p>
+      <ul>
+        <li>Một dòng tiêu đề có cột <b>Mã sản phẩm</b> và ít nhất một cột: <b>Giá bán lẻ</b>, <b>Giá đại lý</b>, <b>Tồn kho</b>.</li>
+        <li>Cột khác (STT, tên, thông số…) được bỏ qua. <b>Ô trống = giữ nguyên</b> giá trị cũ.</li>
+        <li>Mã được so với ô <b>Mã sản phẩm</b> của từng sản phẩm, không phân biệt khoảng trắng, dấu chấm, gạch nối, tên hãng đứng trước.</li>
+        <li>Tồn kho ghi số (12 → "Còn 12", 0 → "Hết hàng") hoặc chữ ("Về 15/12").</li>
+        <li>Ghi "Liên hệ" ở ô giá để bỏ giá sản phẩm đó.</li>
+      </ul>
+      <p class="muted">Cách nhanh nhất: bấm <b>Tải bảng giá hiện tại</b>, sửa trong Excel rồi nhập lại.</p>
+    </div>
+  </div>
+
+  <section class="result" data-result hidden>
+    <div class="sum" data-sum></div>
+    <div class="acts" data-acts>
+      <button class="btn btn-gold" type="button" data-apply><Icon name="check" size={18} /><span data-apply-label>Cập nhật</span></button>
+      <button class="btn btn-ghost" type="button" data-reset>Chọn file khác</button>
+    </div>
+    <div data-body></div>
+  </section>
+
+  {logs.length > 0 && (
+    <section class="logs">
+      <h2>Lần nhập gần đây</h2>
+      <ul>{logs.map((l) => <li><span>{when(l.at)}</span><span class="f">{l.file}</span><span>{l.changed} sản phẩm cập nhật{l.unmatched ? ` · ${l.unmatched} mã không khớp` : ''}</span></li>)}</ul>
+    </section>
+  )}
+</Admin>
+
+<script>
+  type Pair<T> = [T, T];
+  type Change = { id: string; name: string; slug: string; code: string; sheet: string; line: number; price?: Pair<number | null>; dealerPrice?: Pair<number | null>; stock?: Pair<string> };
+  type Res = {
+    error?: string; applied?: boolean; sheets: string[]; columns: Record<'price' | 'dealerPrice' | 'stock', boolean>; rows: number;
+    changes: Change[]; unchanged: number; unmatched: { code: string; sheet: string; line: number }[];
+    ambiguous: { code: string; sheet: string; line: number; names: string[] }[]; warnings: string[];
+  };
+
+  const $ = <T extends Element>(s: string) => document.querySelector(s) as T;
+  const form = $<HTMLFormElement>('[data-form]');
+  const input = $<HTMLInputElement>('[data-file]');
+  const drop = $<HTMLElement>('[data-drop]');
+  const fname = $<HTMLElement>('[data-fname]');
+  const err = $<HTMLElement>('[data-err]');
+  const result = $<HTMLElement>('[data-result]');
+  const sum = $<HTMLElement>('[data-sum]');
+  const body = $<HTMLElement>('[data-body]');
+  const acts = $<HTMLElement>('[data-acts]');
+  const applyBtn = $<HTMLButtonElement>('[data-apply]');
+  const applyLabel = $<HTMLElement>('[data-apply-label]');
+  const previewBtn = $<HTMLButtonElement>('[data-preview]');
+
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const vnd = (n: number | null) => (n ? n.toLocaleString('vi-VN') + ' ₫' : 'Liên hệ');
+  const pair = <T,>(p: Pair<T> | undefined, fmt: (v: T) => string) =>
+    p ? `<span class="old">${esc(fmt(p[0]) || '—')}</span><span class="arrow">→</span><b>${esc(fmt(p[1]) || '—')}</b>` : '<span class="same">giữ nguyên</span>';
+
+  input.addEventListener('change', () => { fname.textContent = input.files?.[0]?.name || 'Chọn file Excel (.xlsx) hoặc kéo thả vào đây'; result.hidden = true; });
+  ['dragover', 'dragenter'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const f = (e as DragEvent).dataTransfer?.files;
+    if (f?.length) { input.files = f; input.dispatchEvent(new Event('change')); }
+  });
+
+  async function send(mode: 'preview' | 'apply'): Promise<Res | null> {
+    const file = input.files?.[0];
+    if (!file) { showErr('Chưa chọn file.'); return null; }
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('mode', mode);
+    err.hidden = true;
+    try {
+      const r = await fetch('/admin/api/import-prices', { method: 'POST', body: fd });
+      const j = (await r.json()) as Res;
+      if (!r.ok || j.error) { showErr(j.error || 'Có lỗi khi đọc file.'); return null; }
+      return j;
+    } catch {
+      showErr('Không gửi được file. Kiểm tra kết nối rồi thử lại.');
+      return null;
+    }
+  }
+  function showErr(m: string) { err.textContent = m; err.hidden = false; }
+
+  function render(j: Res) {
+    const cols = [j.columns.price && 'giá bán lẻ', j.columns.dealerPrice && 'giá đại lý', j.columns.stock && 'tồn kho'].filter(Boolean).join(', ');
+    const n = j.changes.length;
+    sum.innerHTML = (j.applied
+      ? `<p class="flash ok">Đã cập nhật <b>${n}</b> sản phẩm. Website hiển thị giá mới ngay.</p>`
+      : `<p class="muted">Đọc ${j.rows} dòng (sheet: ${esc(j.sheets.join(', '))}) · cột: ${esc(cols)}</p>`) +
+      `<div class="chips"><span class="chip c-ok">${n} sản phẩm ${j.applied ? 'đã' : 'sẽ'} thay đổi</span><span class="chip">${j.unchanged} không đổi</span>` +
+      (j.unmatched.length ? `<span class="chip c-warn">${j.unmatched.length} mã không khớp</span>` : '') +
+      (j.ambiguous.length ? `<span class="chip c-warn">${j.ambiguous.length} mã trùng nhiều sản phẩm</span>` : '') + '</div>';
+
+    let html = '';
+    if (n) {
+      html += `<div class="table-wrap"><table class="tbl"><thead><tr><th>Sản phẩm</th><th>Mã trong file</th>` +
+        (j.columns.price ? '<th>Giá bán lẻ</th>' : '') + (j.columns.dealerPrice ? '<th>Giá đại lý</th>' : '') + (j.columns.stock ? '<th>Tồn kho</th>' : '') +
+        `</tr></thead><tbody>` +
+        j.changes.map((c) => `<tr><td><a href="/admin/products/${encodeURIComponent(c.id)}" target="_blank" rel="noopener">${esc(c.name)}</a></td>` +
+          `<td class="code">${esc(c.code)}<small>${esc(c.sheet)} · dòng ${c.line}</small></td>` +
+          (j.columns.price ? `<td class="nw">${pair(c.price, vnd)}</td>` : '') +
+          (j.columns.dealerPrice ? `<td class="nw">${pair(c.dealerPrice, vnd)}</td>` : '') +
+          (j.columns.stock ? `<td>${pair(c.stock, (s) => s)}</td>` : '') + '</tr>').join('') +
+        '</tbody></table></div>';
+    } else if (!j.applied) html += '<p class="notice">Không có gì thay đổi: giá và tồn kho trong file giống hệt trên website.</p>';
+
+    if (j.unmatched.length) html += `<details class="box" ${n ? '' : 'open'}><summary>${j.unmatched.length} mã trong file không khớp sản phẩm nào — sẽ bỏ qua</summary>` +
+      `<p class="muted">Nếu sản phẩm có trên web: mở sản phẩm đó và điền mã này vào ô <b>Mã sản phẩm</b>, rồi nhập lại file.</p><ul class="codes">` +
+      j.unmatched.map((u) => `<li><b>${esc(u.code)}</b> <small>${esc(u.sheet)} · dòng ${u.line}</small></li>`).join('') + '</ul></details>';
+    if (j.ambiguous.length) html += `<details class="box" open><summary>${j.ambiguous.length} mã khớp nhiều sản phẩm — sẽ bỏ qua</summary><ul>` +
+      j.ambiguous.map((a) => `<li><b>${esc(a.code)}</b> (dòng ${a.line}): ${a.names.map(esc).join(' · ')} — sửa ô Mã sản phẩm cho khác nhau.</li>`).join('') + '</ul></details>';
+    if (j.warnings.length) html += `<details class="box" open><summary>${j.warnings.length} lưu ý</summary><ul>` + j.warnings.map((w) => `<li>${esc(w)}</li>`).join('') + '</ul></details>';
+    body.innerHTML = html;
+
+    acts.hidden = j.applied || !n;
+    applyLabel.textContent = `Cập nhật ${n} sản phẩm`;
+    result.hidden = false;
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    previewBtn.disabled = true;
+    const j = await send('preview');
+    previewBtn.disabled = false;
+    if (j) render(j);
+  });
+  applyBtn.addEventListener('click', async () => {
+    applyBtn.disabled = true;
+    const j = await send('apply');
+    applyBtn.disabled = false;
+    if (j) render(j);
+  });
+  $<HTMLButtonElement>('[data-reset]').addEventListener('click', () => {
+    form.reset(); input.dispatchEvent(new Event('change')); window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; margin-bottom: 26px; }
+  .pick { padding: 20px; display: grid; gap: 14px; align-content: start; }
+  .drop { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; padding: 34px 18px; border: 1.5px dashed var(--line-strong); border-radius: var(--r-sm); cursor: pointer; transition: 0.2s; color: var(--text-2); }
+  .drop :global(svg) { color: var(--gold); }
+  .drop:hover, .drop.over { border-color: var(--gold); background: rgba(217, 178, 106, 0.06); }
+  .drop strong { color: var(--text); font-size: 15px; word-break: break-all; }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .how { padding: 20px 22px; font-size: 14px; }
+  .how ul { margin: 10px 0 12px; padding-left: 18px; display: grid; gap: 6px; color: var(--text-2); }
+  .how b { color: var(--text); }
+  .result { margin-bottom: 30px; display: grid; gap: 14px; }
+  .result :global(.chips) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .result :global(.chip) { padding: 5px 12px; border-radius: 99px; font-size: 13px; border: 1px solid var(--line-strong); color: var(--text-2); }
+  .result :global(.c-ok) { color: var(--ok); border-color: rgba(108, 197, 150, 0.4); }
+  .result :global(.c-warn) { color: #f0b45a; border-color: rgba(240, 180, 90, 0.4); }
+  .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+  .acts[hidden] { display: none; }
+  .result :global(.table-wrap) { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); }
+  .result :global(.tbl) { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .result :global(.tbl th), .result :global(.tbl td) { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .result :global(.tbl th) { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 600; background: var(--surface); }
+  .result :global(.tbl a:hover) { color: var(--gold-3); }
+  .result :global(.code) { white-space: nowrap; }
+  .result :global(.code small), .result :global(.codes small) { display: block; color: var(--muted); font-size: 11.5px; }
+  .result :global(.nw) { white-space: nowrap; }
+  .result :global(.old) { color: var(--muted); text-decoration: line-through; }
+  .result :global(.arrow) { margin: 0 6px; color: var(--gold); }
+  .result :global(.same) { color: var(--muted); font-size: 12.5px; }
+  .result :global(.box) { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 16px; background: var(--bg-2); font-size: 14px; }
+  .result :global(.box summary) { cursor: pointer; font-weight: 600; color: #f0b45a; }
+  .result :global(.box ul) { margin-top: 10px; padding-left: 18px; display: grid; gap: 4px; color: var(--text-2); }
+  .result :global(.box p) { margin-top: 8px; }
+  .result :global(.codes) { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); list-style: none; padding-left: 0 !important; }
+  .logs h2 { font-size: 18px; margin-bottom: 10px; }
+  .logs ul { list-style: none; display: grid; gap: 6px; font-size: 14px; color: var(--text-2); }
+  .logs li { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg-2); }
+  .logs .f { color: var(--text); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>

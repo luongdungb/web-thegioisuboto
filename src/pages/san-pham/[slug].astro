@@ -81,9 +81,9 @@ const zaloMsg = `${site.zalo}`;
             {showPrice ? (
               <><strong class="price gold-text">{vnd(p.price!)}</strong><span class="label">Giá bán lẻ</span></>
             ) : (
-              <><strong class="price contact">Liên hệ báo giá</strong>
-              {!partner && <a class="p-login" href={`/dai-ly/khu-vuc-rieng?next=${encodeURIComponent(Astro.url.pathname)}`}><Icon name="user" size={14} />Đại lý? Đăng nhập để xem giá</a>}</>
+              <strong class="price contact">Liên hệ báo giá</strong>
             )}
+            {!partner && <a class="p-login" href={`/dai-ly/khu-vuc-rieng?next=${encodeURIComponent(Astro.url.pathname)}`}><Icon name="user" size={14} />Đại lý? Đăng nhập xem giá đại lý</a>}
           </div>
           {showPrice && site.priceNote && <p class="hint">{site.priceNote}</p>}
           {partner && (

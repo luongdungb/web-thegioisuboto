@@ -9,7 +9,7 @@ const cat = Astro.url.searchParams.get('c') ?? '';
 const partner = Astro.locals.partner;
 const loginHref = path.startsWith('/dai-ly/khu-vuc-rieng') ? '/dai-ly/khu-vuc-rieng' : `/dai-ly/khu-vuc-rieng?next=${encodeURIComponent(path + Astro.url.search)}`;
 const acctHref = partner ? '/dai-ly/khu-vuc-rieng' : loginHref;
-const acctLabel = partner ? 'Khu đại lý (đã đăng nhập đối tác)' : 'Đăng nhập đối tác để xem giá';
+const acctLabel = partner ? 'Khu đại lý (đã đăng nhập đối tác)' : 'Đăng nhập đối tác để xem giá đại lý';
 
 type Item = { label: string; href: string; desc?: string; children?: Item[]; match?: string[] };
 // Menu sản phẩm theo danh mục (giống thegioiloasuboto.com), rồi các mục khác

@@ -46,12 +46,35 @@ Các mục có nhãn **"Dữ liệu mẫu" / "Bài mẫu"** (1 khuyến mãi, 1 
 - Cài đặt chung → **Hiển thị giá**: *Chỉ đối tác đã đăng nhập mới thấy giá* (mặc định) / *Theo từng sản phẩm* / *Hiện mọi giá* / *Ẩn toàn bộ*.
 - **Đăng nhập đối tác**: nút hình người ở góc phải header → `/dai-ly/khu-vuc-rieng` (mật khẩu chung = biến `DEALER_ACCESS_CODE`, không phân biệt hoa thường).
   Đối tác đã đăng nhập thấy mọi giá đã nhập (thẻ sản phẩm, trang chi tiết, combo, ghép hệ thống, so sánh, API `/api/catalog.json`), kèm giá đại lý + tồn kho.
-  Khách thường không nhận được giá nào, kể cả trong API. Đổi mật khẩu = sửa biến môi trường rồi khởi động lại; mọi phiên cũ tự hết hạn.
+  Hiện đang để Cài đặt → Hiển thị giá = **Hiện giá mọi sản phẩm có giá**: khách thường thấy giá bán lẻ, còn giá đại lý + tồn kho chỉ đối tác đã đăng nhập mới thấy (không có trong API công khai). Nếu chuyển về chế độ "Chỉ đối tác" thì khách thường không nhận được giá nào, kể cả trong API. Đổi mật khẩu = sửa biến môi trường rồi khởi động lại; mọi phiên cũ tự hết hạn.
   Nhập sai 8 lần trong 10 phút thì IP bị khoá 10 phút (đăng nhập đúng không bị tính).
 - Trong danh sách Sản phẩm: nhập giá, tick **Hiện**, bấm **Lưu** ngay trên dòng.
 - Không có giá hoặc không tick → khách thấy "Liên hệ báo giá". Giá đại lý và tồn kho chỉ hiện khi đã đăng nhập khu đại lý.
 - 83 sản phẩm có giá lấy từ mastertune.vn và đang bật "Hiện"; các sản phẩm còn lại là "Liên hệ" (giống mastertune.vn).
+- Bảng báo giá đại lý 15/08/2026: 26 sản phẩm khớp mã đã có giá bán lẻ + giá đại lý (thêm giá cho DK200.6 và MDSP8). Giá đại lý **chỉ** nằm trong `.data/` và bản lưu `private/dealer-prices.json` (cả hai đều bị git bỏ qua) — tuyệt đối không ghi giá đại lý vào `seed/`, vì repo GitHub đang công khai.
 - "Hàng thanh lý": gắn nhãn **Thanh lý** cho sản phẩm trong trang quản trị.
+
+### Nhập bảng giá & tồn kho từ Excel
+
+Trang `/admin/nhap-gia` (menu **Nhập bảng giá**):
+
+1. **Tải bảng giá hiện tại (Excel)**: tải ra mọi sản phẩm với các cột Mã sản phẩm, Tên, Thương hiệu, Giá bán lẻ, Giá đại lý, Tồn kho. File có giá đại lý, chỉ admin tải được.
+2. Sửa trong Excel, hoặc dùng file bảng giá riêng. File chỉ cần một dòng tiêu đề có cột **Mã sản phẩm** và ít nhất một cột **Giá bán lẻ** / **Giá đại lý** / **Tồn kho**; các cột khác được bỏ qua.
+3. Chọn file (.xlsx hoặc .csv), bấm **Xem trước thay đổi**. Trang hiện từng sản phẩm sẽ đổi (cũ → mới), mã không khớp và mã trùng.
+4. Bấm **Cập nhật N sản phẩm** để ghi. Website đổi giá ngay.
+
+Quy tắc:
+- Ô trống = giữ nguyên giá trị cũ. Ghi "Liên hệ" vào ô giá để bỏ giá.
+- Tồn kho ghi số thì 12 → "Còn 12", 0 → "Hết hàng"; ghi chữ thì giữ nguyên chữ.
+- Giá dưới 100.000 bị bỏ qua và có cảnh báo, vì nhiều khả năng file đang ghi theo nghìn đồng.
+- Khớp mã: so với ô **Mã sản phẩm** (`code`), không phân biệt hoa thường, khoảng trắng, dấu chấm, gạch nối, và bỏ qua tên hãng đứng trước. Ví dụ "STEG -ST10 Pro" khớp "ST10 Pro".
+- Một sản phẩm có nhiều tên gọi thì ghi các mã cách nhau bằng dấu phẩy.
+- Mã của 104 sản phẩm được điền tự động từ tên (26 mẫu lấy đúng mã theo bảng giá 15/08/2026). Mã nào không khớp thì sửa trong trang sửa sản phẩm.
+- Mỗi lần nhập được ghi vào bộ sưu tập `imports`; 5 lần gần nhất hiện ở cuối trang.
+
+Code: `src/lib/server/price-import.ts`, `src/pages/admin/nhap-gia.astro`, `src/pages/admin/api/import-prices.ts`, `src/pages/admin/api/bang-gia.xlsx.ts`. Thư viện dùng: `read-excel-file`, `write-excel-file`.
+
+Sau khi deploy lên Hostinger, lần đầu chỉ cần nhập bảng giá một lần để có giá đại lý (giá đại lý không có trong `seed/`).
 
 ### Chuyển sang Supabase sau này
 
@@ -71,8 +94,8 @@ ffmpeg -ss 0.6 -i public/video/<slug>-hero.mp4 -frames:v 1 -q:v 85 public/video/
 ```
 
 DLS ACW10I dùng file `FINAL DLS ACW10I (sua anh dau).mp4`; chữ "Master Tune" góc trên trái được xoá bằng `delogo=x=86:y=38:w=206:h=52`.
-STEG DSP S6 dùng `STEG S6.mp4` (bản bitrate cao). STEG MDSP8 dùng `STEG MDSP8.mp4`; chữ "MASTER TUNE" góc dưới trái được xoá bằng `delogo=x=62:y=1018:w=178:h=32` (đặt trước `scale`). Bản trang sản phẩm `-tvc.mp4`: `scale=1280:-2`, CRF 26. Ảnh bìa lấy ở giây 4,5.
-STEG ST10P (sub hơi) dùng `TVC_STEG_ST10P.mp4`. STEG DK500.1 (amply mono) dùng `E:/auto-edit-tiktok/output/STEG DK500.1 16x9.mp4` → `steg-dk500-1-v2-*` (tên mới để trình duyệt khách không giữ bản cũ).
+STEG DSP S6: hero dùng `E:/TIKTOK TEST/Final/New folder/DSP S6.mp4` → `steg-dsp-s6-v2-hero.*`; bản trang sản phẩm vẫn từ `STEG S6.mp4`. STEG MDSP8 dùng `STEG MDSP8.mp4`; chữ "MASTER TUNE" góc dưới trái được xoá bằng `delogo=x=62:y=1018:w=178:h=32` (đặt trước `scale`). Bản trang sản phẩm `-tvc.mp4`: `scale=1280:-2`, CRF 26. Ảnh bìa lấy ở giây 4,5.
+STEG ST10P (sub hơi) dùng `TVC_STEG_ST10P.mp4`. STEG DK500.1 (amply mono) dùng `E:/auto-edit-tiktok/output/STEG DK500.1 16x9.mp4` → `steg-dk500-1-v2-tvc.*` (trang sản phẩm); hero dùng `E:/TIKTOK TEST/Final/New folder/dk500.mp4` → `steg-dk500-1-v3-hero.*` (tên mới để trình duyệt khách không giữ bản cũ).
 Thứ tự hero: ACW10I (Sub điện) → ST10P (Sub hơi) → DSP S6 (Amply / DSP) → DK500.1 (Amply mono). Slide SA-8W, VS-8 PRO, B8.8 và MDSP8 đang ẩn (`published: false`), bật lại trong /admin/slides nếu cần.
 Cũng có thể tải video lên ngay trong /admin/slides.
 
